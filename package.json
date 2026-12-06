@@ -10,6 +10,7 @@
     "postinstall": "node scripts/copy-worker.cjs"
   },
   "dependencies": {
+    "@opennextjs/cloudflare": "^1.20.20",
     "exceljs": "^4.4.0",
     "next": "^15.5.0",
     "pdfjs-dist": "^5.4.394",
