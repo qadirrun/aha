@@ -1,0 +1,1460 @@
+[
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 1,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "",
+    "Parameter": "Document No.",
+    "Condition": "",
+    "Value": ": DBB-BNCPP-B-M-V04-0051",
+    "Unit": "",
+    "Raw_Value": ": DBB-BNCPP-B-M-V04-0051",
+    "Parameter_BBox": [
+      308.52,
+      38.15,
+      372.43,
+      49.33
+    ],
+    "Value_BBox": [
+      392.7,
+      38.15,
+      526.43,
+      49.33
+    ],
+    "Source_Row": 1,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Heuristic pairing",
+    "id": "2"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 1,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "",
+    "Parameter": "Revision No.",
+    "Condition": "",
+    "Value": ": 0",
+    "Unit": "",
+    "Raw_Value": ": 0",
+    "Parameter_BBox": [
+      308.52,
+      53.57,
+      365.2,
+      64.75
+    ],
+    "Value_BBox": [
+      392.68,
+      53.57,
+      405.36,
+      64.75
+    ],
+    "Source_Row": 2,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Heuristic pairing",
+    "id": "3"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 1,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "",
+    "Parameter": "Doc. Class",
+    "Condition": "",
+    "Value": ": B",
+    "Unit": "",
+    "Raw_Value": ": B",
+    "Parameter_BBox": [
+      308.52,
+      68.93,
+      356.84,
+      80.11
+    ],
+    "Value_BBox": [
+      392.63,
+      68.93,
+      406.41,
+      80.11
+    ],
+    "Source_Row": 3,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Heuristic pairing",
+    "id": "4"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 1,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "",
+    "Parameter": "Doc. Type",
+    "Condition": "",
+    "Value": ": DTS",
+    "Unit": "",
+    "Raw_Value": ": DTS",
+    "Parameter_BBox": [
+      308.52,
+      84.29,
+      354.08,
+      95.47
+    ],
+    "Value_BBox": [
+      392.67,
+      84.29,
+      419.82,
+      95.47
+    ],
+    "Source_Row": 4,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Heuristic pairing",
+    "id": "5"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 1,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "",
+    "Parameter": "Date",
+    "Condition": "",
+    "Value": ": 29/07/2015",
+    "Unit": "",
+    "Raw_Value": ": 29/07/2015",
+    "Parameter_BBox": [
+      308.52,
+      99.65,
+      329.63,
+      110.83
+    ],
+    "Value_BBox": [
+      392.68,
+      99.65,
+      449.78,
+      110.83
+    ],
+    "Source_Row": 5,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Heuristic pairing",
+    "id": "6"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 1,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "",
+    "Parameter": "Page",
+    "Condition": "",
+    "Value": ": 1 of 2",
+    "Unit": "",
+    "Raw_Value": ": 1 of 2",
+    "Parameter_BBox": [
+      308.52,
+      115.01,
+      331.9,
+      126.19
+    ],
+    "Value_BBox": [
+      392.69,
+      115.01,
+      424.8,
+      126.19
+    ],
+    "Source_Row": 6,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Heuristic pairing",
+    "id": "7"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 1,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "CLIENT",
+    "Parameter": "PROJECT TITLE",
+    "Condition": "",
+    "Value": "PROVISION OF ENGINEERING,",
+    "Unit": "",
+    "Raw_Value": "PROVISION OF ENGINEERING,",
+    "Parameter_BBox": [
+      69.84,
+      214.14,
+      161.92,
+      227.53
+    ],
+    "Value_BBox": [
+      236.94,
+      214.14,
+      414.34,
+      227.53
+    ],
+    "Source_Row": 9,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Heuristic pairing",
+    "id": "8"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 1,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "CLIENT",
+    "Parameter": "DOCUMENT TITLE",
+    "Condition": "",
+    "Value": "RADIATOR DATA SHEET",
+    "Unit": "",
+    "Raw_Value": "RADIATOR DATA SHEET",
+    "Parameter_BBox": [
+      69.84,
+      296.94,
+      175.22,
+      310.33
+    ],
+    "Value_BBox": [
+      236.94,
+      296.94,
+      377.59,
+      310.33
+    ],
+    "Source_Row": 14,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Heuristic pairing",
+    "id": "9"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 1,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "CLIENT",
+    "Parameter": "DOCUMENT NO.",
+    "Condition": "",
+    "Value": "DBB-BNCPP-B-M-V04-0051",
+    "Unit": "",
+    "Raw_Value": "DBB-BNCPP-B-M-V04-0051",
+    "Parameter_BBox": [
+      69.84,
+      338.34,
+      163.87,
+      351.73
+    ],
+    "Value_BBox": [
+      236.94,
+      338.34,
+      388.96,
+      351.73
+    ],
+    "Source_Row": 15,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Heuristic pairing",
+    "id": "10"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 1,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "CLIENT",
+    "Parameter": "CONTRACT NO",
+    "Condition": "",
+    "Value": "CHO/DBB/2013/0002",
+    "Unit": "",
+    "Raw_Value": "CHO/DBB/2013/0002",
+    "Parameter_BBox": [
+      69.84,
+      365.94,
+      157.87,
+      379.33
+    ],
+    "Value_BBox": [
+      236.94,
+      365.94,
+      351.65,
+      379.33
+    ],
+    "Source_Row": 16,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Heuristic pairing",
+    "id": "11"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 1,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "CLIENT",
+    "Parameter": "VENDOR NAME",
+    "Condition": "",
+    "Value": "FG GENERATOR SDN BHD",
+    "Unit": "",
+    "Raw_Value": "FG GENERATOR SDN BHD",
+    "Parameter_BBox": [
+      69.84,
+      393.54,
+      159.15,
+      406.93
+    ],
+    "Value_BBox": [
+      236.94,
+      393.54,
+      390.33,
+      406.93
+    ],
+    "Source_Row": 17,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Heuristic pairing",
+    "id": "12"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 1,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "CLIENT",
+    "Parameter": "RFQ NO. / PO NO.",
+    "Condition": "",
+    "Value": "1Q-15",
+    "Unit": "",
+    "Raw_Value": "1Q-15",
+    "Parameter_BBox": [
+      69.84,
+      421.14,
+      171.89,
+      434.53
+    ],
+    "Value_BBox": [
+      236.94,
+      421.14,
+      270.28,
+      434.53
+    ],
+    "Source_Row": 18,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Heuristic pairing",
+    "id": "13"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 1,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "CLIENT",
+    "Parameter": "EQUIPMENT NAME",
+    "Condition": "",
+    "Value": "EMERGENCY DIESEL GENERATOR",
+    "Unit": "",
+    "Raw_Value": "EMERGENCY DIESEL GENERATOR",
+    "Parameter_BBox": [
+      69.84,
+      448.74,
+      179.15,
+      462.13
+    ],
+    "Value_BBox": [
+      236.94,
+      448.74,
+      439.61,
+      462.13
+    ],
+    "Source_Row": 19,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Heuristic pairing",
+    "id": "14"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 1,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "CLIENT",
+    "Parameter": "Issued As Final",
+    "Condition": "",
+    "Value": "KMK",
+    "Unit": "",
+    "Raw_Value": "KMK",
+    "Parameter_BBox": [
+      195.09,
+      718.33,
+      257.29,
+      728.38
+    ],
+    "Value_BBox": [
+      326.94,
+      718.33,
+      346.53,
+      728.38
+    ],
+    "Source_Row": 22,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Alternating spatial pairs; verify",
+    "id": "15"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 1,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "CLIENT",
+    "Parameter": "LJH",
+    "Condition": "",
+    "Value": "LCK",
+    "Unit": "",
+    "Raw_Value": "LCK",
+    "Parameter_BBox": [
+      381.32,
+      718.33,
+      397.41,
+      728.38
+    ],
+    "Value_BBox": [
+      433.7,
+      718.33,
+      451.29,
+      728.38
+    ],
+    "Source_Row": 22,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Alternating spatial pairs; verify",
+    "id": "16"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 1,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "CLIENT",
+    "Parameter": "Prep\u2019d",
+    "Condition": "",
+    "Value": "Chk\u2019d",
+    "Unit": "",
+    "Raw_Value": "Chk\u2019d",
+    "Parameter_BBox": [
+      322.38,
+      740.99,
+      351.23,
+      752.17
+    ],
+    "Value_BBox": [
+      377.16,
+      740.99,
+      402.76,
+      752.17
+    ],
+    "Source_Row": 23,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Ambiguous row; remaining fragments in audit",
+    "id": "17"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 1,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "CLIENT",
+    "Parameter": "Rev",
+    "Condition": "",
+    "Value": "Date",
+    "Unit": "",
+    "Raw_Value": "Date",
+    "Parameter_BBox": [
+      40.98,
+      750.65,
+      58.75,
+      761.83
+    ],
+    "Value_BBox": [
+      90.72,
+      750.65,
+      111.8,
+      761.83
+    ],
+    "Source_Row": 24,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Ambiguous row; remaining fragments in audit",
+    "id": "18"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 2,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "",
+    "Parameter": "Tel : 68611812",
+    "Condition": "",
+    "Value": "Fax : 68611443",
+    "Unit": "",
+    "Raw_Value": "Fax : 68611443",
+    "Parameter_BBox": [
+      49.44,
+      91.51,
+      136.56,
+      102.55
+    ],
+    "Value_BBox": [
+      163.45,
+      91.51,
+      253.44,
+      102.55
+    ],
+    "Source_Row": 27,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Heuristic pairing",
+    "id": "19"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 2,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "",
+    "Parameter": "CUSTOMER",
+    "Condition": "",
+    "Value": ":",
+    "Unit": "",
+    "Raw_Value": ":",
+    "Parameter_BBox": [
+      48.96,
+      185.68,
+      106.56,
+      195.76
+    ],
+    "Value_BBox": [
+      278.4,
+      185.92,
+      281.04,
+      195.04
+    ],
+    "Source_Row": 29,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Ambiguous row; remaining fragments in audit",
+    "id": "20"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 2,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "",
+    "Parameter": "ENGINE MODEL",
+    "Condition": "",
+    "Value": ":",
+    "Unit": "",
+    "Raw_Value": ":",
+    "Parameter_BBox": [
+      48.96,
+      217.36,
+      126.25,
+      227.44
+    ],
+    "Value_BBox": [
+      278.4,
+      217.6,
+      281.04,
+      226.72
+    ],
+    "Source_Row": 30,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Ambiguous row; remaining fragments in audit",
+    "id": "21"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 2,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "",
+    "Parameter": "APPLICATION",
+    "Condition": "",
+    "Value": ":",
+    "Unit": "",
+    "Raw_Value": ":",
+    "Parameter_BBox": [
+      48.96,
+      249.04,
+      115.7,
+      259.12
+    ],
+    "Value_BBox": [
+      278.4,
+      249.28,
+      281.04,
+      258.4
+    ],
+    "Source_Row": 31,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Ambiguous row; remaining fragments in audit",
+    "id": "22"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 2,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "",
+    "Parameter": "RADIATOR MODEL",
+    "Condition": "",
+    "Value": ":",
+    "Unit": "",
+    "Raw_Value": ":",
+    "Parameter_BBox": [
+      48.96,
+      296.56,
+      139.69,
+      306.64
+    ],
+    "Value_BBox": [
+      278.4,
+      296.8,
+      281.04,
+      305.92
+    ],
+    "Source_Row": 33,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Ambiguous row; remaining fragments in audit",
+    "id": "23"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 2,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "",
+    "Parameter": "AFTERCOOLER",
+    "Condition": "",
+    "Value": "JACKET WATER",
+    "Unit": "",
+    "Raw_Value": "JACKET WATER",
+    "Parameter_BBox": [
+      334.8,
+      344.32,
+      402.72,
+      353.44
+    ],
+    "Value_BBox": [
+      457.44,
+      344.32,
+      527.75,
+      353.44
+    ],
+    "Source_Row": 34,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Heuristic pairing",
+    "id": "24"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 2,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "",
+    "Parameter": "TYPE",
+    "Condition": "",
+    "Value": "WATER",
+    "Unit": "",
+    "Raw_Value": "WATER",
+    "Parameter_BBox": [
+      48.96,
+      375.76,
+      75.37,
+      385.84
+    ],
+    "Value_BBox": [
+      352.08,
+      376.0,
+      385.19,
+      385.12
+    ],
+    "Source_Row": 36,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Ambiguous row; remaining fragments in audit",
+    "id": "25"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 2,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "",
+    "Parameter": "FLOW RATE",
+    "Condition": "",
+    "Value": "m3/h",
+    "Unit": "",
+    "Raw_Value": "m3/h",
+    "Parameter_BBox": [
+      48.96,
+      391.6,
+      108.49,
+      401.68
+    ],
+    "Value_BBox": [
+      269.28,
+      388.8,
+      290.17,
+      402.88
+    ],
+    "Source_Row": 37,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Ambiguous row; remaining fragments in audit",
+    "id": "26"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 2,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "",
+    "Parameter": "HEAT LOAD",
+    "Condition": "",
+    "Value": "kW",
+    "Unit": "",
+    "Raw_Value": "kW",
+    "Parameter_BBox": [
+      48.96,
+      407.44,
+      106.09,
+      417.52
+    ],
+    "Value_BBox": [
+      272.16,
+      407.44,
+      287.28,
+      417.52
+    ],
+    "Source_Row": 38,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Ambiguous row; remaining fragments in audit",
+    "id": "27"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 2,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "",
+    "Parameter": "CORRECTION FACTOR @ 40oC",
+    "Condition": "",
+    "Value": "1 1.11",
+    "Unit": "",
+    "Raw_Value": "1 1.11",
+    "Parameter_BBox": [
+      48.96,
+      420.48,
+      198.96,
+      434.56
+    ],
+    "Value_BBox": [
+      366.0,
+      423.28,
+      502.34,
+      433.36
+    ],
+    "Source_Row": 39,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Multiple values; condition unresolved",
+    "id": "28"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 2,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "",
+    "Parameter": "NEW HEAT LOAD",
+    "Condition": "",
+    "Value": "kW",
+    "Unit": "",
+    "Raw_Value": "kW",
+    "Parameter_BBox": [
+      48.96,
+      439.12,
+      132.98,
+      449.2
+    ],
+    "Value_BBox": [
+      272.18,
+      439.12,
+      287.3,
+      449.2
+    ],
+    "Source_Row": 40,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Ambiguous row; remaining fragments in audit",
+    "id": "29"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 2,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "",
+    "Parameter": "TEMPERATURE IN",
+    "Condition": "",
+    "Value": "oC",
+    "Unit": "",
+    "Raw_Value": "oC",
+    "Parameter_BBox": [
+      48.96,
+      454.96,
+      138.01,
+      465.04
+    ],
+    "Value_BBox": [
+      274.32,
+      452.16,
+      285.12,
+      466.24
+    ],
+    "Source_Row": 41,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Ambiguous row; remaining fragments in audit",
+    "id": "30"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 2,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "",
+    "Parameter": "TEMPERATURE OUT",
+    "Condition": "",
+    "Value": "oC",
+    "Unit": "",
+    "Raw_Value": "oC",
+    "Parameter_BBox": [
+      48.96,
+      470.8,
+      149.29,
+      480.88
+    ],
+    "Value_BBox": [
+      274.32,
+      468.0,
+      285.12,
+      482.08
+    ],
+    "Source_Row": 42,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Ambiguous row; remaining fragments in audit",
+    "id": "31"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 2,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "",
+    "Parameter": "FOULING FACTOR",
+    "Condition": "",
+    "Value": "10",
+    "Unit": "%",
+    "Raw_Value": "10",
+    "Parameter_BBox": [
+      48.96,
+      486.64,
+      138.25,
+      496.72
+    ],
+    "Value_BBox": [
+      363.13,
+      486.64,
+      374.18,
+      496.72
+    ],
+    "Source_Row": 43,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Heuristic pairing",
+    "id": "32"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 2,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "",
+    "Parameter": "AMBIENT TEMP",
+    "Condition": "",
+    "Value": "oC",
+    "Unit": "",
+    "Raw_Value": "oC",
+    "Parameter_BBox": [
+      48.96,
+      502.48,
+      124.81,
+      512.56
+    ],
+    "Value_BBox": [
+      274.32,
+      499.68,
+      285.12,
+      513.76
+    ],
+    "Source_Row": 44,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Heuristic pairing",
+    "id": "33"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 2,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "",
+    "Parameter": "AIR FLOW",
+    "Condition": "",
+    "Value": "cfm",
+    "Unit": "",
+    "Raw_Value": "cfm",
+    "Parameter_BBox": [
+      48.96,
+      518.32,
+      98.41,
+      528.4
+    ],
+    "Value_BBox": [
+      271.44,
+      518.32,
+      288.24,
+      528.4
+    ],
+    "Source_Row": 45,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Ambiguous row; remaining fragments in audit",
+    "id": "34"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 2,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "",
+    "Parameter": "EXTRA STATIC ALLOWABLE",
+    "Condition": "",
+    "Value": "IWG",
+    "Unit": "",
+    "Raw_Value": "IWG",
+    "Parameter_BBox": [
+      48.96,
+      534.16,
+      185.56,
+      544.24
+    ],
+    "Value_BBox": [
+      269.33,
+      534.16,
+      290.21,
+      544.24
+    ],
+    "Source_Row": 46,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Ambiguous row; remaining fragments in audit",
+    "id": "35"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 2,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "",
+    "Parameter": "FAN DIAMETER",
+    "Condition": "",
+    "Value": "1800",
+    "Unit": "MM",
+    "Raw_Value": "1800",
+    "Parameter_BBox": [
+      48.96,
+      550.0,
+      124.09,
+      560.08
+    ],
+    "Value_BBox": [
+      420.72,
+      549.76,
+      442.82,
+      559.84
+    ],
+    "Source_Row": 47,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Heuristic pairing",
+    "id": "36"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 2,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "",
+    "Parameter": "FAN SPEED",
+    "Condition": "",
+    "Value": "RPM",
+    "Unit": "",
+    "Raw_Value": "RPM",
+    "Parameter_BBox": [
+      48.96,
+      565.84,
+      106.09,
+      575.92
+    ],
+    "Value_BBox": [
+      268.58,
+      565.84,
+      290.9,
+      575.92
+    ],
+    "Source_Row": 48,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Ambiguous row; remaining fragments in audit",
+    "id": "37"
+  },
+  {
+    "File_Name": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET.pdf",
+    "Page_No": 2,
+    "Tag_No": "DBB-BNCPP-B-M-V04-0051_REV0_IAF_RADIATOR DATA SHEET",
+    "Section": "",
+    "Parameter": "FAN ABSORBED POWER",
+    "Condition": "",
+    "Value": "kW",
+    "Unit": "",
+    "Raw_Value": "kW",
+    "Parameter_BBox": [
+      48.96,
+      581.68,
+      169.47,
+      591.76
+    ],
+    "Value_BBox": [
+      272.2,
+      581.68,
+      287.32,
+      591.76
+    ],
+    "Source_Row": 49,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Heuristic pairing",
+    "id": "38"
+  },
+  {
+    "File_Name": "SKA_BNCPP-B_Datasheet_778558.453XX_778558.453.XV.pdf",
+    "Page_No": 1,
+    "Tag_No": "778558.453XX_778558.453.XV",
+    "Section": "",
+    "Parameter": "Oliver Tv.insllfe Valve Data Sbccl",
+    "Condition": "",
+    "Value": "1.2 2.2",
+    "Unit": "",
+    "Raw_Value": "1.2 2.2",
+    "Parameter_BBox": [
+      90.2,
+      83.33,
+      158.89,
+      89.33
+    ],
+    "Value_BBox": [
+      238.65,
+      83.2,
+      520.14,
+      89.07
+    ],
+    "Source_Row": 51,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Multiple values; condition unresolved",
+    "id": "39"
+  },
+  {
+    "File_Name": "SKA_BNCPP-B_Datasheet_778558.453XX_778558.453.XV.pdf",
+    "Page_No": 1,
+    "Tag_No": "778558.453XX_778558.453.XV",
+    "Section": "",
+    "Parameter": "Part.No.",
+    "Condition": "",
+    "Value": "TIBB/BX<S/2-ISORF/2-IS()RF/ISOF-PP/COSutl3/flJFSi1JllLO/MJClr.,1Nrl/lUUTAT/B3MM",
+    "Unit": "",
+    "Raw_Value": "TIBB/BX<S/2-ISORF/2-IS()RF/ISOF-PP/COSutl3/flJFSi1JllLO/MJClr.,1Nrl/lUUTAT/B3MM",
+    "Parameter_BBox": [
+      87.34,
+      96.71,
+      102.77,
+      103.11
+    ],
+    "Value_BBox": [
+      211.41,
+      97.34,
+      387.42,
+      102.94
+    ],
+    "Source_Row": 53,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Alternating spatial pairs; verify",
+    "id": "40"
+  },
+  {
+    "File_Name": "SKA_BNCPP-B_Datasheet_778558.453XX_778558.453.XV.pdf",
+    "Page_No": 1,
+    "Tag_No": "778558.453XX_778558.453.XV",
+    "Section": "",
+    "Parameter": "ea.",
+    "Condition": "",
+    "Value": "Pu-tCtcle",
+    "Unit": "",
+    "Raw_Value": "Pu-tCtcle",
+    "Parameter_BBox": [
+      483.3,
+      95.82,
+      493.29,
+      104.08
+    ],
+    "Value_BBox": [
+      508.06,
+      97.26,
+      525.92,
+      103.26
+    ],
+    "Source_Row": 53,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Alternating spatial pairs; verify",
+    "id": "41"
+  },
+  {
+    "File_Name": "SKA_BNCPP-B_Datasheet_778558.453XX_778558.453.XV.pdf",
+    "Page_No": 1,
+    "Tag_No": "778558.453XX_778558.453.XV",
+    "Section": "",
+    "Parameter": "I l)cu:ription",
+    "Condition": "",
+    "Value": "ModubrBlockandBleedTwin.safcValvcAsscmbly",
+    "Unit": "",
+    "Raw_Value": "ModubrBlockandBleedTwin.safcValvcAsscmbly",
+    "Parameter_BBox": [
+      121.89,
+      106.49,
+      146.68,
+      112.36
+    ],
+    "Value_BBox": [
+      155.26,
+      106.49,
+      243.74,
+      112.36
+    ],
+    "Source_Row": 54,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Ambiguous row; remaining fragments in audit",
+    "id": "42"
+  },
+  {
+    "File_Name": "SKA_BNCPP-B_Datasheet_778558.453XX_778558.453.XV.pdf",
+    "Page_No": 1,
+    "Tag_No": "778558.453XX_778558.453.XV",
+    "Section": "",
+    "Parameter": "l Valve Style",
+    "Condition": "",
+    "Value": "Bolt-on style cartridge style body side entry flanges",
+    "Unit": "",
+    "Raw_Value": "Bolt-on style cartridge style body side entry flanges",
+    "Parameter_BBox": [
+      121.36,
+      115.73,
+      146.78,
+      121.5
+    ],
+    "Value_BBox": [
+      155.43,
+      115.73,
+      250.28,
+      121.5
+    ],
+    "Source_Row": 55,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Ambiguous row; remaining fragments in audit",
+    "id": "43"
+  },
+  {
+    "File_Name": "SKA_BNCPP-B_Datasheet_778558.453XX_778558.453.XV.pdf",
+    "Page_No": 1,
+    "Tag_No": "778558.453XX_778558.453.XV",
+    "Section": "",
+    "Parameter": "Raised Face asper ASME 816.S",
+    "Condition": "",
+    "Value": "RF",
+    "Unit": "",
+    "Raw_Value": "RF",
+    "Parameter_BBox": [
+      155.26,
+      169.43,
+      217.33,
+      175.83
+    ],
+    "Value_BBox": [
+      514.3,
+      170.3,
+      519.83,
+      175.9
+    ],
+    "Source_Row": 61,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Heuristic pairing",
+    "id": "44"
+  },
+  {
+    "File_Name": "SKA_BNCPP-B_Datasheet_778558.453XX_778558.453.XV.pdf",
+    "Page_No": 1,
+    "Tag_No": "778558.453XX_778558.453.XV",
+    "Section": "",
+    "Parameter": "Leva- operation with handle locking facility",
+    "Condition": "",
+    "Value": "LO/UL",
+    "Unit": "",
+    "Raw_Value": "LO/UL",
+    "Parameter_BBox": [
+      155.02,
+      190.62,
+      227.67,
+      196.62
+    ],
+    "Value_BBox": [
+      510.7,
+      191.2,
+      523.49,
+      197.07
+    ],
+    "Source_Row": 63,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Heuristic pairing",
+    "id": "45"
+  },
+  {
+    "File_Name": "SKA_BNCPP-B_Datasheet_778558.453XX_778558.453.XV.pdf",
+    "Page_No": 1,
+    "Tag_No": "778558.453XX_778558.453.XV",
+    "Section": "",
+    "Parameter": "I0 Z_.Blnd",
+    "Condition": "",
+    "Value": "Not required single bkx:k and bleed",
+    "Unit": "",
+    "Raw_Value": "Not required single bkx:k and bleed",
+    "Parameter_BBox": [
+      119.49,
+      199.82,
+      142.33,
+      205.42
+    ],
+    "Value_BBox": [
+      155.06,
+      201.18,
+      219.66,
+      207.18
+    ],
+    "Source_Row": 64,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Heuristic pairing",
+    "id": "46"
+  },
+  {
+    "File_Name": "SKA_BNCPP-B_Datasheet_778558.453XX_778558.453.XV.pdf",
+    "Page_No": 1,
+    "Tag_No": "778558.453XX_778558.453.XV",
+    "Section": "",
+    "Parameter": "Sten\u2022 /",
+    "Condition": "",
+    "Value": "ASME B16.34, ASME VIII",
+    "Unit": "",
+    "Raw_Value": "ASME B16.34, ASME VIII",
+    "Parameter_BBox": [
+      125.44,
+      220.0,
+      138.26,
+      225.87
+    ],
+    "Value_BBox": [
+      387.59,
+      221.82,
+      434.42,
+      227.82
+    ],
+    "Source_Row": 68,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Ambiguous row; remaining fragments in audit",
+    "id": "47"
+  },
+  {
+    "File_Name": "SKA_BNCPP-B_Datasheet_778558.453XX_778558.453.XV.pdf",
+    "Page_No": 1,
+    "Tag_No": "778558.453XX_778558.453.XV",
+    "Section": "",
+    "Parameter": "BodyPrCSlll /",
+    "Condition": "",
+    "Value": "l\u2022ues,r,",
+    "Unit": "",
+    "Raw_Value": "l\u2022ues,r,",
+    "Parameter_BBox": [
+      125.44,
+      232.07,
+      147.7,
+      237.3
+    ],
+    "Value_BBox": [
+      328.02,
+      231.08,
+      346.2,
+      240.56
+    ],
+    "Source_Row": 71,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Ambiguous row; remaining fragments in audit",
+    "id": "48"
+  },
+  {
+    "File_Name": "SKA_BNCPP-B_Datasheet_778558.453XX_778558.453.XV.pdf",
+    "Page_No": 1,
+    "Tag_No": "778558.453XX_778558.453.XV",
+    "Section": "",
+    "Parameter": "l7Motor",
+    "Condition": "",
+    "Value": "ASTMAl82F316",
+    "Unit": "",
+    "Raw_Value": "ASTMAl82F316",
+    "Parameter_BBox": [
+      119.25,
+      263.68,
+      136.87,
+      269.55
+    ],
+    "Value_BBox": [
+      154.79,
+      263.44,
+      186.74,
+      269.31
+    ],
+    "Source_Row": 77,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Ambiguous row; remaining fragments in audit",
+    "id": "49"
+  },
+  {
+    "File_Name": "SKA_BNCPP-B_Datasheet_778558.453XX_778558.453.XV.pdf",
+    "Page_No": 1,
+    "Tag_No": "778558.453XX_778558.453.XV",
+    "Section": "",
+    "Parameter": "ASTMA l82F316",
+    "Condition": "",
+    "Value": "3.1",
+    "Unit": "",
+    "Raw_Value": "3.1",
+    "Parameter_BBox": [
+      154.79,
+      282.41,
+      186.81,
+      288.28
+    ],
+    "Value_BBox": [
+      485.72,
+      283.07,
+      490.67,
+      288.4
+    ],
+    "Source_Row": 80,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Heuristic pairing",
+    "id": "50"
+  },
+  {
+    "File_Name": "SKA_BNCPP-B_Datasheet_778558.453XX_778558.453.XV.pdf",
+    "Page_No": 1,
+    "Tag_No": "778558.453XX_778558.453.XV",
+    "Section": "",
+    "Parameter": "UNSS31600",
+    "Condition": "",
+    "Value": "3.1",
+    "Unit": "",
+    "Raw_Value": "3.1",
+    "Parameter_BBox": [
+      154.8,
+      292.19,
+      177.38,
+      297.52
+    ],
+    "Value_BBox": [
+      485.72,
+      292.42,
+      490.67,
+      297.75
+    ],
+    "Source_Row": 81,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Heuristic pairing",
+    "id": "51"
+  },
+  {
+    "File_Name": "SKA_BNCPP-B_Datasheet_778558.453XX_778558.453.XV.pdf",
+    "Page_No": 1,
+    "Tag_No": "778558.453XX_778558.453.XV",
+    "Section": "",
+    "Parameter": "l{I Snt's",
+    "Condition": "",
+    "Value": "filledPTFE",
+    "Unit": "",
+    "Raw_Value": "filledPTFE",
+    "Parameter_BBox": [
+      118.77,
+      301.79,
+      136.18,
+      307.12
+    ],
+    "Value_BBox": [
+      154.75,
+      301.12,
+      174.61,
+      306.99
+    ],
+    "Source_Row": 82,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Ambiguous row; remaining fragments in audit",
+    "id": "52"
+  },
+  {
+    "File_Name": "SKA_BNCPP-B_Datasheet_778558.453XX_778558.453.XV.pdf",
+    "Page_No": 1,
+    "Tag_No": "778558.453XX_778558.453.XV",
+    "Section": "",
+    "Parameter": "Scat Carricl'll lnlegral with body and end connccior",
+    "Condition": "",
+    "Value": "3.1",
+    "Unit": "",
+    "Raw_Value": "3.1",
+    "Parameter_BBox": [
+      118.78,
+      311.09,
+      217.47,
+      317.43
+    ],
+    "Value_BBox": [
+      485.72,
+      312.1,
+      490.67,
+      317.43
+    ],
+    "Source_Row": 83,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Heuristic pairing",
+    "id": "53"
+  },
+  {
+    "File_Name": "SKA_BNCPP-B_Datasheet_778558.453XX_778558.453.XV.pdf",
+    "Page_No": 1,
+    "Tag_No": "778558.453XX_778558.453.XV",
+    "Section": "",
+    "Parameter": "Sc-at Spri11g, Not required for fbatflg ball \\'lllvcs.",
+    "Condition": "",
+    "Value": "Core",
+    "Unit": "",
+    "Raw_Value": "Core",
+    "Parameter_BBox": [
+      118.78,
+      321.89,
+      215.6,
+      327.89
+    ],
+    "Value_BBox": [
+      482.34,
+      322.15,
+      493.9,
+      328.2
+    ],
+    "Source_Row": 84,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Heuristic pairing",
+    "id": "54"
+  },
+  {
+    "File_Name": "SKA_BNCPP-B_Datasheet_778558.453XX_778558.453.XV.pdf",
+    "Page_No": 1,
+    "Tag_No": "778558.453XX_778558.453.XV",
+    "Section": "",
+    "Parameter": "AED primary 'ff rings (HNBR) & Gro(iiitc Sccon<W)' Seal",
+    "Condition": "",
+    "Value": "Core",
+    "Unit": "",
+    "Raw_Value": "Core",
+    "Parameter_BBox": [
+      154.32,
+      343.1,
+      256.16,
+      348.7
+    ],
+    "Value_BBox": [
+      482.33,
+      343.03,
+      493.74,
+      349.08
+    ],
+    "Source_Row": 85,
+    "Verification_Status": "Pending",
+    "Review_Flag": "Heuristic pairing",
+    "id": "55"
+  }
+]

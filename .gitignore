@@ -1,0 +1,7 @@
+node_modules/
+.next/
+*.tsbuildinfo
+public/pdf.worker.min.mjs
+public/datasheets/*
+!public/datasheets/.gitkeep
+input/*.xlsx
