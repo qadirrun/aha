@@ -427,7 +427,7 @@ export default function ParameterVerificationPage() {
     setFilter(""); setCollapsed([]); selectRow(row);
     requestAnimationFrame(()=>requestAnimationFrame(()=>document.getElementById(`pv-row-${id}`)?.scrollIntoView({block:"nearest"})));
   };
-  const pdfUrl = filename ? `/datasheets/${encodeURIComponent(filename)}` : "";
+  const pdfUrl = filename ? `/api/pdf?file=${encodeURIComponent(filename)}` : "";
   return <div className="pv-root"><style>{css}</style>
     {excelOpen&&<ExcelExport rows={rows} filename={filename} dirty={dirty} onClose={()=>setExcelOpen(false)}/>}
     <div className="pv-header">
