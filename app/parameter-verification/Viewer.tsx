@@ -29,7 +29,24 @@ type Parameter = {
   Verification_Status: string;
   Review_Flag: string;
 };
-type Payload = { files: string[]; rows: Parameter[] };
+type DocumentStatus =
+  | "Not started"
+  | "In progress"
+  | "Ready to validate"
+  | "All verified"
+  | "Unavailable";
+
+type Payload = {
+  files: string[];
+  rows: Parameter[];
+  status?: DocumentStatus;
+};
+
+type SaveResponse = {
+  ok: boolean;
+  status?: DocumentStatus;
+  rows?: Parameter[];
+};
 const css = `
   .pv-root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#17253b;background:#f4f7fb;min-height:100vh;padding:24px}
   .pv-header{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
@@ -193,6 +210,25 @@ const css = `
   .pv-removed{padding:8px 12px;border-top:1px solid #edf0f4;font-size:12px}.pv-removed summary{cursor:pointer;color:#475569}
   .pv-insert-first{margin:6px 0 0;border:0;background:transparent;color:#475569;padding:4px 6px;font-size:11px}
   @media(max-width:930px){.pv-main{grid-template-columns:1fr}.pv-preview-scroll{max-height:65vh}}
+  .pv-document-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 5px;
+    font-size: 11px;
+    font-weight: 500;
+    color: #737373;
+  }
+  .pv-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .pv-document-status[data-status="In progress"] { color: #b45309; }
+  .pv-document-status[data-status="Ready to validate"] { color: #2563eb; }
+  .pv-document-status[data-status="All verified"] { color: #15803d; }
+  .pv-document-status[data-status="Unavailable"] { color: #dc2626; }
 `;
 
 function validBounds(bbox: BBox): bbox is NonNullable<BBox> {
@@ -297,6 +333,8 @@ export default function ParameterVerificationPage() {
   const [validationOpen,setValidationOpen] = useState(false);
   const [validationDetails,setValidationDetails] = useState(false);
   const [filename,setFilename] = useState("");
+  const [documentStatus, setDocumentStatus] =
+    useState<DocumentStatus>("Not started");
   const [rows,setRows] = useState<Parameter[]>([]);
   const [selected,setSelected] = useState<string | null>(null);
   const [page,setPage] = useState(1);
@@ -335,6 +373,7 @@ export default function ParameterVerificationPage() {
     const res = await fetch(`/api/parameters${q}`,{cache:"no-store"});
     if (!res.ok) throw new Error(await res.text());
     const body:Payload = await res.json();
+    setDocumentStatus(body.status ?? "Not started");
     const current = file || body.files[0] || "";
     pendingLocate.current=null;
     setFilename(current); setPdfSize(null); setPages(1); setFilter("");
@@ -517,18 +556,41 @@ export default function ParameterVerificationPage() {
   },[selected,page,pdfSize,locateRequest]);
   const dirty = savedRows.current !== null && rows !== savedRows.current;
   // Save only on explicit user action. Keep newer edits dirty if made during a request.
-  const saveChanges=async()=>{
-    if(!filename || saving || !dirty || inFlight.current)return;
-    inFlight.current=true;
-    const snapshot=rows;
-    setSaveState("saving");setSaveError("");
+  const saveChanges = async () => {
+    if (!filename || saving || !dirty || inFlight.current) return;
+
+    inFlight.current = true;
+    const snapshot = rows;
+    setSaveState("saving");
+    setSaveError("");
+
     try {
-      const response=await fetch("/api/parameters",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({file:filename,rows:snapshot})});
-      if(!response.ok)throw new Error(await response.text());
-      savedRows.current=snapshot;setSaveState("saved");
-    } catch(e) {
-      setSaveError(String(e));setSaveState("error");
-    } finally {inFlight.current=false;}
+      const response = await fetch("/api/parameters", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          file: filename,
+          rows: snapshot,
+          action: "save",
+        }),
+      });
+
+      if (!response.ok) throw new Error(await response.text());
+
+      const result: SaveResponse = await response.json();
+      const persistedRows = result.rows ?? snapshot;
+      savedRows.current = persistedRows;
+
+      // Keep newer edits unsaved rather than replacing them.
+      setRows(current => current === snapshot ? persistedRows : current);
+      if (result.status) setDocumentStatus(result.status);
+      setSaveState("saved");
+    } catch (e) {
+      setSaveError(String(e));
+      setSaveState("error");
+    } finally {
+      inFlight.current = false;
+    }
   };
   useEffect(()=>{
     const handler=(e:BeforeUnloadEvent)=>{
@@ -586,6 +648,13 @@ export default function ParameterVerificationPage() {
       <section className="pv-card"><div className="pv-bar"><div><div className="pv-label">Extracted parameters</div><div className="pv-muted">
   {live.length} active records •{" "}
   {rows.filter(r => r.Is_Deleted).length} removed
+</div>
+<div
+  className="pv-document-status"
+  data-status={dirty ? "In progress" : documentStatus}
+>
+  <span className="pv-status-dot" />
+  {dirty ? "In progress" : documentStatus}
 </div></div><div className="pv-validation-controls">
           {validationOpen&&<span role="status" title={`${live.length} records checked; ${issueIds.size} need review. Structural validation only; OCR accuracy is not checked.`}>
             {issues.length?<button type="button" className="pv-validation-result clickable" style={{color:errors?"#b91c1c":"#92400e"}} aria-expanded={validationDetails} onClick={()=>setValidationDetails(v=>!v)}>{errors} errors · {issues.length-errors} warnings {validationDetails?"▴":"▾"}</button>:<span className="pv-validation-result" style={{color:"#15803d"}}>✓ No structural issues</span>}
