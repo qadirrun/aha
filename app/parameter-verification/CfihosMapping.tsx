@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 
+import { sourceFingerprint, type SavedMapping } from "../../lib/cfihos-storage";
 import type { Match, Candidate, Property } from "../../lib/cfihos-matcher";
 
 type SourceRow = {
@@ -20,7 +21,9 @@ type SourceRow = {
   Is_Deleted?: boolean;
 };
 
-export default function CfihosMapping<T extends SourceRow>({ rows, onLocate }: {
+export default function CfihosMapping<T extends SourceRow>({ rows, onLocate, filename, sourceDirty }: {
+  filename: string;
+  sourceDirty: boolean;
   rows: T[];
   onLocate: (row: T) => void;
 }) {
@@ -38,11 +41,34 @@ export default function CfihosMapping<T extends SourceRow>({ rows, onLocate }: {
   const [found,setFound]=useState<Property[]>([]);
   const [lookupStatus,setLookupStatus]=useState("");
   const [statusFilter,setStatusFilter]=useState("all");
-  const fingerprint=(r:T)=>JSON.stringify([r.Parameter,r.Section,r.Condition,r.Unit,r.Tag_No,r.Page_No,r.Table_ID,r.Table_Headers,r.Table_Shared,r.Value,r.Table_Values]);
+  const fingerprint=(r:T)=>sourceFingerprint(r);
   const selection=(r:T)=>selections[r.id]?.fingerprint===fingerprint(r)?selections[r.id]:undefined;
   const confirmedCount=active.filter(r=>selection(r)?.confirmed).length;
-  function choose(r:T,p:Property,candidate?:Candidate){setSelections(old=>({...old,[r.id]:{property:p,candidate,confirmed:false,fingerprint:fingerprint(r)}}));setManual(null);}
-  function clear(r:T){setSelections(old=>{const next={...old};delete next[r.id];return next;});}
+  const [loaded,setLoaded]=useState(false);
+  const [revision,setRevision]=useState<string|null>(null);
+  const [baseline,setBaseline]=useState("[]");
+  const [savingMappings,setSavingMappings]=useState(false);
+  const [storageMessage,setStorageMessage]=useState("");
+  const [reload,setReload]=useState(0);
+  const serialize=(items:{id:string;code:string;fingerprint:string}[])=>JSON.stringify(items.map(({id,code,fingerprint})=>({id,code,fingerprint})).sort((a,b)=>a.id.localeCompare(b.id)));
+  const payload=active.flatMap(r=>{const chosen=selection(r);return chosen?.confirmed?[{id:r.id,code:chosen.property.code,fingerprint:chosen.fingerprint}]:[];});
+  const mappingDirty=loaded&&serialize(payload)!==baseline;
+  useEffect(()=>{
+    if(!filename)return;
+    const controller=new AbortController();setLoaded(false);setStorageMessage("Loading saved mappings…");
+    (async()=>{try{const res=await fetch(`/api/cfihos/mappings?file=${encodeURIComponent(filename)}`,{cache:"no-store",signal:controller.signal});const body=await res.json();if(!res.ok||!Array.isArray(body.mappings))throw new Error(body.error||"Load failed");if(controller.signal.aborted)return;
+      const items:SavedMapping[]=body.mappings;setSelections(Object.fromEntries(items.map(m=>[m.id,{property:m.property,confirmed:true,fingerprint:m.fingerprint}])));setRevision(body.revision);setBaseline(serialize(items));setLoaded(true);setStorageMessage(body.staleCount?`${body.staleCount} outdated mappings require review.`:"Saved mappings loaded.");
+    }catch(e){if(!controller.signal.aborted)setStorageMessage(String(e));}})();return()=>controller.abort();
+  },[filename,reload]);
+  useEffect(()=>{const handler=(e:BeforeUnloadEvent)=>{if(mappingDirty||savingMappings){e.preventDefault();e.returnValue="";}};window.addEventListener("beforeunload",handler);return()=>window.removeEventListener("beforeunload",handler);},[mappingDirty,savingMappings]);
+  async function persist(){
+    if(!loaded||!mappingDirty||sourceDirty||savingMappings||lock.current)return;
+    lock.current=true;setSavingMappings(true);setStorageMessage("Saving mappings…");
+    try{const res=await fetch("/api/cfihos/mappings",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({file:filename,revision,mappings:payload})});const body=await res.json();if(!res.ok||!Array.isArray(body.mappings))throw new Error(body.error||"Save failed");setRevision(body.revision);setBaseline(serialize(body.mappings));setStorageMessage("Mappings saved successfully.");}catch(e){setStorageMessage(String(e));}finally{lock.current=false;setSavingMappings(false);}
+  }
+
+  function choose(r:T,p:Property,candidate?:Candidate){if(!loaded||savingMappings)return;setSelections(old=>({...old,[r.id]:{property:p,candidate,confirmed:false,fingerprint:fingerprint(r)}}));setManual(null);}
+  function clear(r:T){if(!loaded||savingMappings)return;setSelections(old=>{const next={...old};delete next[r.id];return next;});}
   useEffect(()=>{if(!manual||lookup.trim().length<2){setFound([]);setLookupStatus("");return;}const controller=new AbortController();setFound([]);setLookupStatus("Searching…");const timer=setTimeout(async()=>{try{const res=await fetch(`/api/cfihos?q=${encodeURIComponent(lookup.trim())}`,{signal:controller.signal});const body=await res.json();if(!res.ok||!Array.isArray(body.properties))throw new Error("Search failed");if(!controller.signal.aborted){setFound(body.properties);setLookupStatus(`${body.properties.length} of ${body.total} results`);}}catch(e){if(!controller.signal.aborted)setLookupStatus(String(e));}},250);return()=>{clearTimeout(timer);controller.abort();};},[manual,lookup]);
   const source=active.map(({id,Parameter,Section,Condition,Unit,Table_Headers})=>({id,Parameter,Section,Condition,Unit,Table_Headers}));
   const signature=JSON.stringify(source);
@@ -89,8 +115,9 @@ export default function CfihosMapping<T extends SourceRow>({ rows, onLocate }: {
       @media(max-width:520px){.cfm-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px 14px;gap:6px}.cfm-row,.cfm-columns{padding-left:8px;padding-right:8px}}
       .cfm-tools{display:flex;gap:8px;margin:0 14px 12px;flex-wrap:wrap}.cfm-tools .cfm-search{margin:0;flex:1}.cfm-tools select,.cfm-detail input{border:1px solid #d4d4d4;border-radius:7px;padding:8px;background:white;color:inherit;font:inherit}.cfm-choice{display:block;width:100%;text-align:left;background:white;border:1px solid #e5e5e5;border-radius:7px;padding:10px;margin-top:6px;color:inherit;font:inherit;cursor:pointer}.cfm-choice:hover,.cfm-choice[aria-pressed=true]{border-color:#171717}.cfm-choice p{margin:4px 0;font-size:12px;line-height:1.5}.cfm-buttons{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.cfm-action{cursor:pointer}
     `}</style>
-    <div className="cfm-head"><div><h2 className="cfm-title">Property mapping</h2><div className="cfm-muted">{active.length} parameters · {confirmedCount} confirmed</div></div><button type="button" className="cfm-action" disabled={busy||!active.length} onClick={()=>void runMatching()}>{busy?"Matching…":"Run matching"}</button></div>
-    <div className="cfm-notice" role="status">{error || (busy?"Comparing parameter names against the reference masterlist…":matches.length?`${matches.filter(m=>m.status==="suggested").length} suggested · ${matches.filter(m=>m.status==="review").length} need review · ${matches.filter(m=>m.status==="unmatched").length} unmatched. Scores are lexical similarity, not probabilities. Confirmations are temporary.`:result?"Source changed. Run matching again.":"Run matching to generate suggestions from the CFIHOS property masterlist.")}</div>
+    <div className="cfm-head"><div><h2 className="cfm-title">Property mapping</h2><div className="cfm-muted">{active.length} parameters · {confirmedCount} confirmed</div></div><div className="cfm-buttons"><button type="button" className="cfm-locate" disabled={!loaded||!mappingDirty||sourceDirty||savingMappings||busy} onClick={()=>void persist()}>{savingMappings?"Saving…":"Save mapping"}</button><button type="button" className="cfm-action" disabled={!loaded||busy||savingMappings||!active.length} onClick={()=>void runMatching()}>{busy?"Matching…":"Run matching"}</button></div></div>
+    <div className="cfm-notice" role="status">{sourceDirty?"Save extracted parameters before saving mappings. ":""}{storageMessage}{mappingDirty?" · Unsaved confirmations":""}{!loaded&&filename&&<button type="button" className="cfm-locate" onClick={()=>setReload(v=>v+1)}>Retry load</button>}</div>
+    <div className="cfm-notice" role="status">{error || (busy?"Comparing parameter names against the reference masterlist…":matches.length?`${matches.filter(m=>m.status==="suggested").length} suggested · ${matches.filter(m=>m.status==="review").length} need review · ${matches.filter(m=>m.status==="unmatched").length} unmatched. Scores are lexical similarity, not probabilities. Confirm mappings before saving.`:result?"Source changed. Run matching again.":"Run matching to generate suggestions from the CFIHOS property masterlist.")}</div>
     <div className="cfm-tools"><input className="cfm-search" aria-label="Search source parameters" placeholder="Search parameters, properties or codes…" value={query} onChange={e => setQuery(e.target.value)} /><select aria-label="Mapping status" value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="all">All</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="unmatched">No mapping</option></select></div>
     <div className="cfm-grid cfm-columns"><span>Extracted parameter</span><span>CFIHOS property</span><span>Similarity</span><span /></div>
     <div className="cfm-list">
@@ -115,12 +142,12 @@ export default function CfihosMapping<T extends SourceRow>({ rows, onLocate }: {
             <dl><dt>Property description</dt><dd className="cfm-muted">{top?.description||"No suggested property definition."}</dd></dl>
             {!!match?.candidates.length && <div><strong>Ranked candidates</strong>{match.candidates.map(c=><button type="button" className="cfm-choice" key={c.code} aria-pressed={top?.code===c.code} onClick={()=>choose(row,c,c)}><strong>{c.name} · {c.score}%</strong><div className="cfm-muted">{c.code}</div><p>{c.description}</p></button>)}</div>}
             {manual===row.id&&<div><strong>Search reference properties</strong><input style={{display:"block",width:"100%",boxSizing:"border-box",marginTop:8}} aria-label="Search reference properties" value={lookup} onChange={e=>setLookup(e.target.value)} placeholder="Property name, code or description"/><div className="cfm-muted" role="status">{lookupStatus||"Enter at least 2 characters"}</div><div style={{maxHeight:260,overflow:"auto"}}>{found.map(p=><button type="button" className="cfm-choice" key={p.code} onClick={()=>choose(row,p)}><strong>{p.name}</strong><div className="cfm-muted">{p.code}</div><p>{p.description}</p></button>)}</div></div>}
-            <div className="cfm-buttons"><button type="button" className="cfm-locate" onClick={()=>onLocate(row)}>Locate in PDF</button><button type="button" className="cfm-locate" onClick={()=>{setManual(manual===row.id?null:row.id);setLookup("");setFound([]);}}> {manual===row.id?"Close search":"Change property"}</button>{chosen&&<button type="button" className="cfm-locate" onClick={()=>clear(row)}>Clear selection</button>}<button type="button" className="cfm-action" disabled={!top||!!chosen?.confirmed} onClick={()=>{if(top)setSelections(old=>({...old,[row.id]:{property:top,candidate:scored,confirmed:true,fingerprint:fingerprint(row)}}));setManual(null);}}>{chosen?.confirmed?"Confirmed":"Confirm mapping"}</button></div>
+            <div className="cfm-buttons"><button type="button" className="cfm-locate" onClick={()=>onLocate(row)}>Locate in PDF</button><button type="button" className="cfm-locate" onClick={()=>{setManual(manual===row.id?null:row.id);setLookup("");setFound([]);}}> {manual===row.id?"Close search":"Change property"}</button>{chosen&&<button type="button" className="cfm-locate" onClick={()=>clear(row)}>Clear selection</button>}<button type="button" className="cfm-action" disabled={!loaded||savingMappings||!top||!!chosen?.confirmed} onClick={()=>{if(top)setSelections(old=>({...old,[row.id]:{property:top,candidate:scored,confirmed:true,fingerprint:fingerprint(row)}}));setManual(null);}}>{chosen?.confirmed?"Confirmed":"Confirm mapping"}</button></div>
           </div>}
         </div>;
       })}
       {!visible.length && <div style={{padding:14}} className="cfm-muted">{active.length ? "No matching parameters." : "No active parameters."}</div>}
     </div>
-    <div className="cfm-footer">Showing {visible.length} of {active.length} active parameters · {confirmedCount} confirmed · Session only — not saved to R2</div>
+    <div className="cfm-footer">Showing {visible.length} of {active.length} active parameters · {confirmedCount} confirmed · {mappingDirty?"Unsaved mappings":loaded?"No unsaved confirmations":"Mappings not loaded"}</div>
   </div>;
 }
