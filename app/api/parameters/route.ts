@@ -1,10 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { read, save, docKey, missing, updateSummary, cloudStorage } from '../../../lib/storage';
-import { reviewStatus } from '../../../lib/review-status';
-import { validateRecords, type CheckRow } from '../../../lib/review-check';
+import {
+  reviewStatus,
+  type ReviewRow
+} from '../../../lib/review-status';import { validateRecords, type CheckRow } from '../../../lib/review-check';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
-type Row={id:string;File_Name:string;[field:string]:unknown};
+type Row = ReviewRow & {
+  id: string;
+  File_Name: string;
+  [field: string]: unknown;
+};
 async function catalog():Promise<string[]>{
   try{return JSON.parse((await read('data/documents/index.json')).text);}
   catch(e){if(!missing(e)||cloudStorage())throw e; const sample:Row[]=JSON.parse((await read('data/parameters.json')).text);return [...new Set(sample.map(r=>r.File_Name))].sort();}
