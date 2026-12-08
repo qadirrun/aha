@@ -1,6 +1,8 @@
 "use client";
 
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import SortHandle from "./SortHandle";
+import { reorderParameters } from "./reorderParameters";
 import PdfCanvas from "./PdfCanvas";
 import { usePdfGestures } from "./usePdfGestures";
 import ExcelExport from "./ExcelExport";
@@ -50,6 +52,11 @@ type SaveResponse = {
   rows?: Parameter[];
 };
 const css = `
+  .pv-sort-handle{border:0;background:transparent;color:#737373;cursor:grab;touch-action:none;user-select:none;min-width:24px;min-height:34px;padding:3px;font-size:20px;line-height:1;flex:none}
+  .pv-sort-handle:disabled{opacity:.3;cursor:not-allowed}.pv-sort-handle:active{cursor:grabbing}.pv-sort-handle:focus-visible{outline:2px solid #2563eb}
+  .pv-sort-source>td{opacity:.55}.pv-sort-before>td{box-shadow:inset 0 2px #2563eb}.pv-sort-after>td{box-shadow:inset 0 -2px #2563eb}
+  .pv-sort-cell{display:flex;align-items:center;gap:2px}.pv-sort-cell>textarea{min-width:0;flex:1}
+
   .pv-review-tabs{display:flex;gap:20px;padding:0 14px;border-bottom:1px solid #e5e7eb;flex-wrap:wrap}
   .pv-review-tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:13px 2px 11px;font:inherit;font-size:13px;color:#737373;cursor:pointer}
   .pv-review-tabs button[aria-pressed=true]{border-bottom-color:#171717;color:#171717;font-weight:650}
@@ -350,6 +357,7 @@ export default function ParameterVerificationPage() {
   const [documentStatus, setDocumentStatus] =
     useState<DocumentStatus>("Not started");
   const [rows,setRows] = useState<Parameter[]>([]);
+  const [sortUndo,setSortUndo] = useState<{before:Parameter[];after:Parameter[]}|null>(null);
   const [selected,setSelected] = useState<string | null>(null);
   const [page,setPage] = useState(1);
   const [pages,setPages] = useState(1);
@@ -393,7 +401,7 @@ export default function ParameterVerificationPage() {
     setDocumentStatus(body.status ?? "Not started");
     const current = file || body.files[0] || "";
     pendingLocate.current=null;
-    setActiveTab("parameters"); setFilename(current); setPdfSize(null); setPages(1); setFilter("");
+    setSortUndo(null); setActiveTab("parameters"); setFilename(current); setPdfSize(null); setPages(1); setFilter("");
     savedRows.current=body.rows;  setSaveState("saved"); setSaveError("");
     setExcelOpen(false); setValidationOpen(false); setValidationDetails(false); setRows(body.rows); setChecked([]); setConfig(false); setManage(null); setSectionOpen(false); setSectionName(""); setCollapsed([]);
     setSelected(body.rows.find(r=>!r.Is_Deleted)?.id || null);
@@ -554,6 +562,7 @@ export default function ParameterVerificationPage() {
       }
 
       const persistedRows = result.rows;
+      setSortUndo(null);
       savedRows.current = persistedRows;
       setRows(current => current === snapshot ? persistedRows : current);
       setDocumentStatus(result.status);
@@ -619,6 +628,16 @@ export default function ParameterVerificationPage() {
     window.addEventListener("beforeunload",handler);
     return ()=>window.removeEventListener("beforeunload",handler);
   },[dirty]);
+  const sortingDisabled = saving || !!filter || inFlight.current;
+  const canSort = (source:string,target:string,after:boolean) => reorderParameters(rows,source,target,after)!==rows;
+  const sortRow = (source:string,target:string,after:boolean) => {
+    if(sortingDisabled || inFlight.current) return;
+    const next=reorderParameters(rows,source,target,after);
+    if(next===rows)return;
+    setSortUndo({before:rows,after:next});setRows(next);
+    setMessage("Order changed. Click Save Changes to keep the new order.");
+  };
+  const sortHandle = (r:Parameter) => <SortHandle id={r.id} name={r.Parameter} disabled={sortingDisabled} canDrop={canSort} onDrop={sortRow} />;
   const rowNumbers = new Map(live.map((r,i)=>[r.id,i+1]));
   const visible = live.filter(r=>`${r.Parameter} ${r.Value} ${r.Section} ${r.Condition} ${r.Tag_No} ${r.Table_Title||""} ${(r.Table_Headers||[]).join(" ")} ${(r.Table_Values||[]).join(" ")}`.toLowerCase().includes(filter.toLowerCase()));
   // Keep source reading order. Repeated section names in non-adjacent areas remain separate blocks.
@@ -742,6 +761,7 @@ export default function ParameterVerificationPage() {
         <fieldset disabled={saving} style={{border:0,padding:0,margin:0,minWidth:0,display:"contents"}}>
         <div className="pv-toolbar">
           <input className="pv-input" aria-label="Search extracted parameters" placeholder="Search parameters…" value={filter} onChange={e=>setFilter(e.target.value)}/>
+          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8}}><span className="pv-muted">{filter?"Clear search to reorder parameters.":"Drag the grip to reorder within a section or table."}</span><button type="button" className="pv-button" disabled={saving||!sortUndo||rows!==sortUndo.after} onClick={()=>{if(sortUndo&&rows===sortUndo.after){setRows(sortUndo.before);setSortUndo(null);setMessage("Last reorder undone.");}}}>Undo sort</button></div>
           {checked.length>0&&<div className="pv-selection">
             <span className="pv-muted">{checked.length} selected</span>
             <button className="pv-button" title="Requires consecutive rows on the same page and section" disabled={saving||!contiguous||!!filter} onClick={()=>{setHeaders(["",""]);setFirstHeader(false);setSectionOpen(false);setConfig(true);}}>Convert to table</button>
@@ -767,7 +787,7 @@ export default function ParameterVerificationPage() {
           <div style={{display:"flex",gap:8}}><button className="pv-button pv-primary" onClick={convert} disabled={saving}>Create table</button><button className="pv-button" onClick={()=>setConfig(false)}>Cancel</button></div>
         </div>}
         <div className="pv-table-scroll"><table className="pv-table" style={{minWidth:550}}>
-          <colgroup><col style={{width:24}}/><col style={{width:32}}/><col style={{width:"29%"}}/><col style={{width:"18%"}}/><col/><col style={{width:65}}/><col style={{width:82}}/></colgroup>
+          <colgroup><col style={{width:50}}/><col style={{width:32}}/><col style={{width:"29%"}}/><col style={{width:"18%"}}/><col/><col style={{width:65}}/><col style={{width:82}}/></colgroup>
           <thead><tr><th></th><th>No.</th><th>Parameter</th><th title="Original condition or column name">Context</th><th>Value</th><th>Unit</th><th>Actions</th></tr></thead>
           <tbody>{runs.map(run=><Fragment key={run.key}>
           {(!!run.name||run.mixed)&&<tr><td colSpan={7} style={{background:"#e8eef6",padding:"7px 6px"}}><div style={{display:"flex",alignItems:"center",gap:6}}>
@@ -786,15 +806,15 @@ export default function ParameterVerificationPage() {
               <div style={{padding:8,display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}><input type="checkbox" title="Select entire table for section assignment" aria-label="Select entire table" checked={group.every(x=>checked.includes(x.id))} disabled={saving||!!filter} onChange={e=>toggleGroup(group,e.target.checked)}/><strong>{r.Table_Title||"Multi-value table"}</strong><button className="pv-button" disabled={saving} onClick={()=>setManage({id:r.Table_ID!,title:r.Table_Title||"Multi-value table",columns:names.map((name,index)=>({name,index}))})}>Manage columns</button><button className="pv-button" disabled={saving||!canMove(r.Table_ID!)} title="Select adjacent ordinary rows on the same page and section first" onClick={()=>moveInto(r)}>Move selected here ({selectedRows.length})</button><button className="pv-button" disabled={saving} onClick={()=>ungroup(r.Table_ID!)}>Ungroup</button></div>
               {manage?.id===r.Table_ID&&<div style={{padding:10,display:"grid",gap:6,background:"#f8fafc"}}><label className="pv-muted">Table title<input className="pv-input" value={manage.title} disabled={saving} onChange={e=>setManage(m=>m?{...m,title:e.target.value}:m)}/></label><strong>Value columns</strong>{manage.columns.map((c,i)=><div key={i} style={{display:"flex",gap:6}}><input className="pv-input" value={c.name} placeholder="Enter column name" disabled={saving} onChange={e=>setManage(m=>m?{...m,columns:m.columns.map((x,j)=>j===i?{...x,name:e.target.value}:x)}:m)}/><button className="pv-button pv-icon-delete" disabled={saving||manage.columns.length<=2} title="Remove column" onClick={()=>setManage(m=>m?{...m,columns:m.columns.filter((_,j)=>j!==i)}:m)}>×</button></div>)}<button className="pv-button" disabled={saving||manage.columns.length>=30} onClick={()=>setManage(m=>m?{...m,columns:[...m.columns,{index:-1,name:""}]}:m)}>+ Add another column</button><div style={{display:"flex",gap:6}}><button className="pv-button pv-primary" disabled={saving} onClick={applyColumns}>Apply changes</button><button className="pv-button" onClick={()=>setManage(null)}>Cancel</button></div></div>}
               <table className="pv-table" style={{minWidth:Math.max(500,300+names.length*100),tableLayout:"auto"}}><thead><tr><th>Parameter</th><th>Unit</th>{names.map((h,j)=><th key={j}>{h}</th>)}<th title="One value across all columns">Shared</th><th>Actions</th></tr></thead><tbody>
-              {group.map(x=><tr key={x.id} id={`pv-row-${x.id}`} className={x.id===selected?"active":""} onClick={()=>selectRow(x)}>
-              {(["Parameter","Unit"] as EditableField[]).map(field=><td key={field}><EditableCell row={x} field={field} disabled={saving} onSelect={()=>selectRow(x)} onChange={v=>update(x.id,field,v)} onCancel={(v,status)=>cancelEdit(x.id,field,v,status)}/></td>)}
+              {group.map(x=><tr key={x.id} data-pv-sort-id={x.id} id={`pv-row-${x.id}`} className={x.id===selected?"active":""} onClick={()=>selectRow(x)}>
+              {(["Parameter","Unit"] as EditableField[]).map(field=><td key={field}><div className="pv-sort-cell">{field==="Parameter"&&sortHandle(x)}<EditableCell row={x} field={field} disabled={saving} onSelect={()=>selectRow(x)} onChange={v=>update(x.id,field,v)} onCancel={(v,status)=>cancelEdit(x.id,field,v,status)}/></div></td>)}
               {(x.Table_Shared?[0]:names.map((_,j)=>j)).map(j=><td key={j} colSpan={x.Table_Shared?names.length:1}><input className="pv-cell" aria-label={`${x.Parameter} ${x.Table_Shared?"shared value":names[j]}`} value={x.Table_Values?.[j]||""} placeholder="—" disabled={saving} onFocus={()=>selectRow(x)} onChange={e=>{const vals=names.map((_,k)=>k===j?e.target.value:x.Table_Values?.[k]||"");changeTable(x.id,{Table_Values:vals});}}/></td>)}
               <td><input type="checkbox" title="One value across all columns" aria-label={`Shared value for ${x.Parameter}`} checked={!!x.Table_Shared} disabled={saving} onChange={e=>{if(e.target.checked && (x.Table_Values||[]).slice(1).some(v=>v.trim())){setMessage("Clear the other value cells before marking this row shared.");return;}changeTable(x.id,{Table_Shared:e.target.checked});}}/></td>
               <td><div className="pv-cell-actions"><button className="pv-icon-button pv-icon-add" title="Insert below" disabled={saving} onClick={e=>{e.stopPropagation();insert(x);}}>+</button><button className="pv-icon-button pv-icon-delete" title="Remove parameter" disabled={saving} onClick={e=>{e.stopPropagation();remove(x);}}>×</button><button className="pv-icon-button" title="Move parameter out of table" aria-label="Move parameter out of table" disabled={saving} onClick={e=>{e.stopPropagation();moveOut(x);}}>↗</button></div></td></tr>)}
               </tbody></table></div></td></tr>;
           }
-          return <tr key={r.id} id={`pv-row-${r.id}`} className={r.id===selected?"active":""} onClick={()=>selectRow(r)}>
-            <td><input type="checkbox" aria-label={`Select ${r.Parameter}`} checked={checked.includes(r.id)} disabled={saving} onClick={e=>e.stopPropagation()} onChange={e=>setChecked(old=>e.target.checked?[...old,r.id]:old.filter(id=>id!==r.id))}/></td>
+          return <tr key={r.id} data-pv-sort-id={r.id} id={`pv-row-${r.id}`} className={r.id===selected?"active":""} onClick={()=>selectRow(r)}>
+            <td><div className="pv-sort-cell">{sortHandle(r)}<input type="checkbox" aria-label={`Select ${r.Parameter}`} checked={checked.includes(r.id)} disabled={saving} onClick={e=>e.stopPropagation()} onChange={e=>setChecked(old=>e.target.checked?[...old,r.id]:old.filter(id=>id!==r.id))}/></div></td>
             <td className="pv-muted" title={`Page ${r.Page_No} · Source row ${r.Source_Row}`}>{rowNumbers.get(r.id)}</td>
             {(["Parameter","Condition","Value","Unit"] as EditableField[]).map(field=><td key={field}><EditableCell row={r} field={field} disabled={saving} onSelect={()=>selectRow(r)} onChange={v=>update(r.id,field,v)} onCancel={(v,status)=>cancelEdit(r.id,field,v,status)}/></td>)}
             <td><div className="pv-cell-actions">
