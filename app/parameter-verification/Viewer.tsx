@@ -3,8 +3,6 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import PdfCanvas from "./PdfCanvas";
 import ExcelExport from "./ExcelExport";
-import { validateRecords } from "../../lib/review-check";
-import type { ReviewStatus } from "../../lib/review-status";
 
 type BBox = [number, number, number, number] | null;
 type Parameter = {
@@ -31,7 +29,7 @@ type Parameter = {
   Verification_Status: string;
   Review_Flag: string;
 };
-type Payload = { files: string[]; rows: Parameter[]; status: ReviewStatus };
+type Payload = { files: string[]; rows: Parameter[] };
 const css = `
   .pv-root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#17253b;background:#f4f7fb;min-height:100vh;padding:24px}
   .pv-header{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
@@ -97,7 +95,7 @@ const css = `
   .pv-validation{padding:5px 12px;background:#f8fafc;border-bottom:1px solid #e2e8f0;font-size:11px;flex-shrink:0}
   .pv-validation-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-left:auto}
   .pv-validation-controls .pv-button{white-space:nowrap}
-  .pv-check-button{background:#2563eb;color:white;border-color:#2563eb}.pv-check-button:hover:not(:disabled){background:#1d4ed8}.pv-validate-button{background:#15803d;color:#fff;border-color:#15803d}.pv-validate-button:hover:not(:disabled){background:#166534;border-color:#166534}.pv-validate-button:focus-visible{outline:2px solid #737373;outline-offset:2px}
+  .pv-validate-button{background:#171717;color:#fff;border-color:#171717}.pv-validate-button:hover:not(:disabled){background:#333;border-color:#333}.pv-validate-button:focus-visible{outline:2px solid #737373;outline-offset:2px}
   .pv-save-button{width:34px;height:34px;flex:0 0 34px;background:#171717;color:#fff;border-color:#171717}.pv-save-button:hover:not(:disabled){background:#333;border-color:#333}.pv-save-button svg{width:17px;height:17px}
   .pv-validation-result{font:inherit;font-size:11px;font-weight:600;white-space:nowrap;border:0;background:transparent;padding:4px 0}
   .pv-validation-result.clickable{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
@@ -111,11 +109,6 @@ const css = `
   .pv-removed{padding:8px 12px;border-top:1px solid #edf0f4;font-size:12px}.pv-removed summary{cursor:pointer;color:#475569}
   .pv-insert-first{margin:6px 0 0;border:0;background:transparent;color:#475569;padding:4px 6px;font-size:11px}
   @media(max-width:930px){.pv-main{grid-template-columns:1fr}.pv-preview-scroll{max-height:65vh}}
-
-
-.pv-root{background:#f4f6f9;color:#172334;padding:16px;box-sizing:border-box}.pv-title{font-size:22px;font-weight:700;letter-spacing:-.4px}.pv-header{padding:0 2px 2px}.pv-document-heading{font-size:12px;color:#334155}.pv-main{gap:12px}.pv-card{background:#fff;border:1px solid #dce2ea;border-radius:7px;box-shadow:0 1px 3px #0f172a08}.pv-bar{background:#fff;border-bottom-color:#dce2ea;padding:11px 12px}.pv-label{font-weight:650;color:#172334}.pv-button,.pv-icon-button{border-radius:5px;border-color:#d1d9e4;box-shadow:none}.pv-button:hover:not(:disabled),.pv-icon-button:hover:not(:disabled){background:#f1f5f9}.pv-back{background:#fff;color:#334155;border-color:#cbd5e1}.pv-back:hover:not(:disabled){background:#f1f5f9;border-color:#94a3b8}.pv-primary,.pv-check-button{background:#1d4ed8;border-color:#1d4ed8;color:#fff;font-weight:600}.pv-check-button:hover:not(:disabled),.pv-primary:hover:not(:disabled){background:#1e40af;color:#fff}.pv-validate-button,.pv-green{background:#15803d;border-color:#15803d;color:#fff;font-weight:600}.pv-validate-button:hover:not(:disabled),.pv-green:hover:not(:disabled){background:#166534;color:#fff}.pv-save-button{background:#fff;color:#334155;border-color:#d1d9e4}.pv-save-button:hover:not(:disabled){background:#f1f5f9;border-color:#94a3b8}.pv-toolbar{background:#fff;border-color:#e2e8f0}.pv-input,.pv-select{border-radius:5px;background:#fff;border-color:#d1d9e4}.pv-preview-scroll{background:#e9edf2;box-shadow:none}.pv-pdf{box-shadow:0 1px 5px #0f172a22}.pv-table th{background:#f1f4f8;color:#475569;font-weight:600}.pv-table td{border-bottom-color:#e8ecf1}.pv-table tr.active td,.pv-table tr.active:hover td{background:#eaf2ff}.pv-table tr:hover td{background:#f8fafc}.pv-cell{border-radius:3px}.pv-cell:focus{box-shadow:0 0 0 1px #2563eb}.pv-cell-actions .pv-icon-button{background:transparent;border-radius:4px}.pv-legend,.pv-footer,.pv-removed{background:#fff}.pv-root input[type=checkbox]{accent-color:#1d4ed8}.pv-review-strip{margin:0;border:0;border-bottom:1px solid #e2e8f0;border-radius:0;display:flex;align-items:center;gap:7px;min-height:32px}.pv-review-strip:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}.pv-validation-controls .pv-button:disabled{opacity:.45}.pv-button:focus-visible,.pv-input:focus-visible{outline:2px solid #2563eb;outline-offset:2px}@media(max-width:930px){.pv-root{padding:12px}.pv-main{grid-template-columns:minmax(0,1fr)}}
-
-.pv-root{background:#fafafa;color:#171717}.pv-title,.pv-label,.pv-document-heading{color:#171717}.pv-muted,.pv-count,.pv-footer,.pv-removed summary{color:#737373}.pv-card{border:1px solid #e5e5e5;border-radius:12px;box-shadow:none}.pv-bar,.pv-toolbar,.pv-footer,.pv-removed{border-color:#e5e5e5}.pv-button,.pv-icon-button,.pv-back{border-radius:999px;background:#fff;border-color:#dedede;color:#171717}.pv-button:hover:not(:disabled),.pv-icon-button:hover:not(:disabled),.pv-back:hover:not(:disabled){background:#f5f5f5;border-color:#bdbdbd;color:#171717}.pv-primary,.pv-green,.pv-validate-button{background:#111;color:#fff;border-color:#111}.pv-primary:hover:not(:disabled),.pv-green:hover:not(:disabled),.pv-validate-button:hover:not(:disabled){background:#303030;color:#fff;border-color:#303030}.pv-check-button,.pv-save-button{background:#fff;color:#171717;border-color:#dedede}.pv-check-button:hover:not(:disabled),.pv-save-button:hover:not(:disabled){background:#f5f5f5;color:#171717;border-color:#bdbdbd}.pv-validation-controls{gap:5px}.pv-validation-controls .pv-button,.pv-validation-controls .pv-icon-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:30px;padding:0 12px;font-size:12px;line-height:1;white-space:nowrap;border-radius:999px}.pv-validation-controls .pv-icon-button{width:43px;flex:0 0 43px}.pv-validation-controls svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}.pv-validation-controls .pv-button:disabled,.pv-validation-controls .pv-icon-button:disabled{opacity:.42}.pv-input,.pv-select{border-color:#dedede;color:#171717;border-radius:8px}.pv-preview-scroll{background:#ededed}.pv-table th{background:#f5f5f5;color:#525252;border-color:#e5e5e5}.pv-table td{border-color:#ededed}.pv-cell{color:#171717}.pv-table tr:hover td{background:#fafafa}.pv-table tr.active td,.pv-table tr.active:hover td{background:#f0f4f8}.pv-cell:focus{border-color:#737373;box-shadow:0 0 0 1px #737373}.pv-root input[type=checkbox]{accent-color:#171717}.pv-button:focus-visible,.pv-icon-button:focus-visible,.pv-input:focus-visible{outline-color:#525252}.pv-cell-actions .pv-icon-add{color:#15803d}.pv-cell-actions .pv-icon-delete{color:#b91c1c}.pv-cell-actions .pv-icon-button{border-radius:5px}.pv-review-strip{border-bottom-color:#e5e5e5}
 `;
 
 function validBounds(bbox: BBox): bbox is NonNullable<BBox> {
@@ -173,6 +166,47 @@ function EditableCell({ row, field, disabled, onSelect, onChange, onCancel }: {
   />;
 }
 
+type ValidationIssue = { code: string; level: "error" | "warning"; message: string; ids: string[] };
+// Conservative normalization: punctuation at the end, case and whitespace only.
+function normalizeHeader(value: string | undefined) {
+  return (value || "").normalize("NFKC").trim().toLowerCase().replace(/\s+/g, " ").replace(/[.]+$/, "").trim();
+}
+function validateRecords(rows: Parameter[]): ValidationIssue[] {
+  const issues: ValidationIssue[] = [];
+  const keys = new Map<string, { ids: string[]; label: string; count: number }>();
+  const add = (code: string, level: ValidationIssue["level"], message: string, ids: string[]) => issues.push({code,level,message,ids});
+  for (const r of rows) {
+    if (r.Is_Deleted) continue;
+    const name = (r.Parameter || "").trim();
+    if (!normalizeHeader(name)) add("name", "error", "Missing parameter name", [r.id]);
+    const headers = r.Table_Headers || [];
+    const values = r.Table_Values || [];
+    if (r.Table_ID) {
+      const normalized = headers.map(normalizeHeader);
+      if (!headers.length || normalized.some(h=>!h) || new Set(normalized).size !== headers.length)
+        add("headers", "error", `${name || "Unnamed row"}: empty or duplicate table headers`, [r.id]);
+      if (values.length !== headers.length || (r.Table_Shared && values.slice(1).some(v=>v.trim())))
+        add("structure", "error", `${name || "Unnamed row"}: inconsistent table value structure`, [r.id]);
+    }
+    const entries = r.Table_ID ? (r.Table_Shared ? [{context:"",value:values[0]||""}] : headers.map((context,i)=>({context,value:values[i]||""}))) : [{context:r.Condition||"",value:r.Value||""}];
+    if (!entries.some(e=>e.value.trim() && !/^[:\s]+$/.test(e.value)))
+      add("empty", "warning", `${name || "Unnamed row"}: no populated value`, [r.id]);
+    for (const e of entries) {
+      if (!normalizeHeader(name)) continue;
+      // Compare the actual rendered header, scoped by document and equipment tag.
+      // Keep empty cells in collision detection; they may still define export columns.
+      const label = [r.Section,name,e.context].map(x=>(x||"").trim()).filter(Boolean).join(" - ");
+      const header = [r.Section,name,e.context].map(normalizeHeader).filter(Boolean).join(" - ");
+      const key = JSON.stringify([r.File_Name,normalizeHeader(r.Tag_No),header]);
+      const group = keys.get(key) || {ids:[],label,count:0};
+      if (!group.ids.includes(r.id)) group.ids.push(r.id);
+      group.count++; keys.set(key,group);
+    }
+  }
+  for (const group of keys.values()) if (group.count>1)
+    add("duplicate", "error", `Potential Excel header collision: ${group.label} (${group.count} values)`,group.ids);
+  return issues;
+}
 
 export default function ParameterVerificationPage() {
   const [excelOpen,setExcelOpen] = useState(false);
@@ -189,8 +223,7 @@ export default function ParameterVerificationPage() {
   const [filter,setFilter] = useState("");
   const [message,setMessage] = useState("");
   // `saving` locks editing during document changes.
-  const [saving,setSaving] = useState(false);
-  const [reviewStatus,setReviewStatus] = useState<ReviewStatus>("Not started");
+  const [saving] = useState(false);
   const [saveState,setSaveState] = useState<"idle"|"saving"|"saved"|"error">("idle");
   const [saveError,setSaveError] = useState("");
   const savedRows = useRef<Parameter[] | null>(null);
@@ -221,7 +254,7 @@ export default function ParameterVerificationPage() {
     const current = file || body.files[0] || "";
     pendingLocate.current=null;
     setFilename(current); setPdfSize(null); setPages(1); setFilter("");
-    setReviewStatus(body.status || "Not started"); savedRows.current=body.rows;  setSaveState("saved"); setSaveError("");
+    savedRows.current=body.rows;  setSaveState("saved"); setSaveError("");
     setExcelOpen(false); setValidationOpen(false); setValidationDetails(false); setRows(body.rows); setChecked([]); setConfig(false); setManage(null); setSectionOpen(false); setSectionName(""); setCollapsed([]);
     setSelected(body.rows.find(r=>!r.Is_Deleted)?.id || null);
     setPage(body.rows.find(r=>!r.Is_Deleted)?.Page_No || 1);
@@ -314,6 +347,7 @@ export default function ParameterVerificationPage() {
   };
   const update = (id:string,field:EditableField,value:string) => setRows(prev=>prev.map(r=>r.id===id && r[field]!==value?{...r,[field]:value,Verification_Status:"Pending"}:r));
   const cancelEdit = (id:string,field:EditableField,value:string,status:string) => setRows(prev=>prev.map(r=>r.id===id?{...r,[field]:value,Verification_Status:status}:r));
+  const setStatus = (id:string,status:string) => setRows(prev=>prev.map(r=>r.id===id?{...r,Verification_Status:status}:r));
   useEffect(()=>{
     if(!focusNew.current) return;
     const el = document.getElementById(`pv-row-${focusNew.current}`)?.querySelector("textarea");
@@ -348,29 +382,18 @@ export default function ParameterVerificationPage() {
   },[selected,page,pdfSize,locateRequest]);
   const dirty = savedRows.current !== null && rows !== savedRows.current;
   // Save only on explicit user action. Keep newer edits dirty if made during a request.
-  const displayStatus: ReviewStatus = dirty ? "In progress" : reviewStatus;
-  const saveChanges=async(action: "save" | "check" | "validate" = "save")=>{
-    if(!filename || saving || inFlight.current || (action==="save" && !dirty))return;
-    if(action!=="save"){
-      setValidationOpen(true);
-      const found=validateRecords(live);
-      setValidationDetails(found.length>0);
-      if(!live.length || found.some(i=>i.level==="error")) {setMessage("Resolve structural errors before continuing.");return;}
-      if(action==="check" && found.length && !window.confirm(`${found.length} warning(s) remain. Have you reviewed them and want to mark this file Ready to validate?`))return;
-      if(action==="validate" && (displayStatus!=="Ready to validate" || !window.confirm("Confirm that you have reviewed the entire source document and approve all active parameters?")))return;
-    }
-    inFlight.current=true;setSaving(true);
+  const saveChanges=async()=>{
+    if(!filename || saving || !dirty || inFlight.current)return;
+    inFlight.current=true;
     const snapshot=rows;
     setSaveState("saving");setSaveError("");
     try {
-      const response=await fetch("/api/parameters",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({file:filename,rows:snapshot,action,acknowledgeWarnings:action!=="save"})});
+      const response=await fetch("/api/parameters",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({file:filename,rows:snapshot})});
       if(!response.ok)throw new Error(await response.text());
-      const body: {rows:Parameter[];status:ReviewStatus}=await response.json();
-      savedRows.current=body.rows;setRows(body.rows);setReviewStatus(body.status);setSaveState("saved");
-      setMessage("");
+      savedRows.current=snapshot;setSaveState("saved");
     } catch(e) {
       setSaveError(String(e));setSaveState("error");
-    } finally {inFlight.current=false;setSaving(false);}
+    } finally {inFlight.current=false;}
   };
   useEffect(()=>{
     const handler=(e:BeforeUnloadEvent)=>{
@@ -425,16 +448,14 @@ export default function ParameterVerificationPage() {
           </div>:<div>No PDF selected</div>}
         </div><div className="pv-legend"><span><i className="pv-dot" style={{background:"#2563eb"}}/>Parameter location</span><span><i className="pv-dot" style={{background:"#169b51"}}/>Value location</span></div>
       </section>
-      <section className="pv-card"><div className="pv-bar"><div><div className="pv-label">Extracted parameters</div><div className="pv-muted">{live.length} active records • {rows.filter(r=>r.Is_Deleted).length} removed</div></div><div className="pv-validation-controls">
+      <section className="pv-card"><div className="pv-bar"><div><div className="pv-label">Extracted parameters</div><div className="pv-muted">{live.length} active records • {live.filter(r=>r.Verification_Status==="Verified").length} verified • {rows.filter(r=>r.Is_Deleted).length} removed</div></div><div className="pv-validation-controls">
           {validationOpen&&<span role="status" title={`${live.length} records checked; ${issueIds.size} need review. Structural validation only; OCR accuracy is not checked.`}>
             {issues.length?<button type="button" className="pv-validation-result clickable" style={{color:errors?"#b91c1c":"#92400e"}} aria-expanded={validationDetails} onClick={()=>setValidationDetails(v=>!v)}>{errors} errors · {issues.length-errors} warnings {validationDetails?"▴":"▾"}</button>:<span className="pv-validation-result" style={{color:"#15803d"}}>✓ No structural issues</span>}
           </span>}
-          <button type="button" className="pv-icon-button pv-save-button" title="Preview and export Excel" aria-label="Preview and export Excel" disabled={!filename||saving||saveState==="saving"} onClick={()=>setExcelOpen(true)}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/></svg></button>
+          <button type="button" className="pv-icon-button pv-save-button" title="Preview and export Excel" aria-label="Preview and export Excel" disabled={!filename||saving||saveState==="saving"} onClick={()=>setExcelOpen(true)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v5h4M9 11h7v7H9zM9 14.5h7M12.5 11v7"/></svg></button>
           <button type="button" className="pv-icon-button pv-save-button" title={dirty?"Save changes":"No unsaved changes"} aria-label="Save changes" disabled={!filename||saving||!dirty||saveState==="saving"} onClick={()=>void saveChanges()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></svg></button>
-          <button className="pv-button pv-check-button" disabled={!filename||saving||!live.length||displayStatus==="All verified"} onClick={()=>void saveChanges("check")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 2 2 4-4M12 6h9M3 13l2 2 4-4M12 13h9M12 20h9"/></svg>Check</button>
-          <button className="pv-button pv-validate-button" disabled={!filename||saving||displayStatus!=="Ready to validate"} onClick={()=>void saveChanges("validate")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 12 5 5L19 6M12 17l9-9"/></svg>Validate</button>
+          <button className="pv-button pv-validate-button" disabled={!filename||saving} onClick={()=>{setValidationOpen(v=>!v);setValidationDetails(false);}}>{validationOpen?"Close validation":"Validate"}</button>
         </div></div>
-        <div className="pv-review-strip" role="status" style={{padding:"7px 16px",fontSize:12,fontWeight:600,background:displayStatus==="All verified"?"#ecfdf5":displayStatus==="Ready to validate"?"#eff6ff":displayStatus==="In progress"?"#fffbeb":"#f8fafc",color:displayStatus==="All verified"?"#166534":displayStatus==="Ready to validate"?"#1d4ed8":displayStatus==="In progress"?"#92400e":"#475569"}}>{displayStatus}{displayStatus==="Ready to validate"?" — checked; awaiting final approval":displayStatus==="All verified"?" — final approval saved":""}</div>
         <div className="pv-toolbar">
           <input className="pv-input" aria-label="Search extracted parameters" placeholder="Search parameters…" value={filter} onChange={e=>setFilter(e.target.value)}/>
           {checked.length>0&&<div className="pv-selection">
@@ -465,7 +486,7 @@ export default function ParameterVerificationPage() {
           <colgroup><col style={{width:24}}/><col style={{width:32}}/><col style={{width:"29%"}}/><col style={{width:"18%"}}/><col/><col style={{width:65}}/><col style={{width:82}}/></colgroup>
           <thead><tr><th></th><th>No.</th><th>Parameter</th><th title="Original condition or column name">Context</th><th>Value</th><th>Unit</th><th>Actions</th></tr></thead>
           <tbody>{runs.map(run=><Fragment key={run.key}>
-          {(!!run.name||run.mixed)&&<tr><td colSpan={7} style={{background:"#f5f5f5",padding:"7px 6px"}}><div style={{display:"flex",alignItems:"center",gap:6}}>
+          {(!!run.name||run.mixed)&&<tr><td colSpan={7} style={{background:"#e8eef6",padding:"7px 6px"}}><div style={{display:"flex",alignItems:"center",gap:6}}>
             <input type="checkbox" aria-label={`Select section ${run.name||"Unassigned"}`} disabled={saving||!!filter} checked={run.members.every(r=>checked.includes(r.id))} onChange={e=>toggleGroup(run.members,e.target.checked)}/>
             <button className="pv-icon-button" title="Expand or collapse section" aria-expanded={!collapsed.includes(run.key)} onClick={()=>setCollapsed(old=>old.includes(run.key)?old.filter(x=>x!==run.key):[...old,run.key])}>{collapsed.includes(run.key)?"▸":"▾"}</button>
             <strong style={{flex:1}}>{run.mixed?"Mixed sections — assign a section":run.name||"Unassigned section"}</strong><span className="pv-muted">{run.members.length} records</span>
@@ -485,7 +506,7 @@ export default function ParameterVerificationPage() {
               {(["Parameter","Unit"] as EditableField[]).map(field=><td key={field}><EditableCell row={x} field={field} disabled={saving} onSelect={()=>selectRow(x)} onChange={v=>update(x.id,field,v)} onCancel={(v,status)=>cancelEdit(x.id,field,v,status)}/></td>)}
               {(x.Table_Shared?[0]:names.map((_,j)=>j)).map(j=><td key={j} colSpan={x.Table_Shared?names.length:1}><input className="pv-cell" aria-label={`${x.Parameter} ${x.Table_Shared?"shared value":names[j]}`} value={x.Table_Values?.[j]||""} placeholder="—" disabled={saving} onFocus={()=>selectRow(x)} onChange={e=>{const vals=names.map((_,k)=>k===j?e.target.value:x.Table_Values?.[k]||"");changeTable(x.id,{Table_Values:vals});}}/></td>)}
               <td><input type="checkbox" title="One value across all columns" aria-label={`Shared value for ${x.Parameter}`} checked={!!x.Table_Shared} disabled={saving} onChange={e=>{if(e.target.checked && (x.Table_Values||[]).slice(1).some(v=>v.trim())){setMessage("Clear the other value cells before marking this row shared.");return;}changeTable(x.id,{Table_Shared:e.target.checked});}}/></td>
-              <td><div className="pv-cell-actions"><button className="pv-icon-button pv-icon-add" title="Insert below" disabled={saving} onClick={e=>{e.stopPropagation();insert(x);}}>+</button><button className="pv-icon-button pv-icon-delete" title="Remove parameter" disabled={saving} onClick={e=>{e.stopPropagation();remove(x);}}>×</button><button className="pv-icon-button" title="Move parameter out of table" aria-label="Move parameter out of table" disabled={saving} onClick={e=>{e.stopPropagation();moveOut(x);}}>↗</button></div></td></tr>)}
+              <td><div className="pv-cell-actions"><button className="pv-icon-button pv-icon-add" title="Insert below" disabled={saving} onClick={e=>{e.stopPropagation();insert(x);}}>+</button><button className="pv-icon-button pv-icon-delete" title="Remove parameter" disabled={saving} onClick={e=>{e.stopPropagation();remove(x);}}>×</button><button className={`pv-icon-button pv-icon-verify ${x.Verification_Status==="Verified"?"done":""}`} title="Toggle verification" disabled={saving||!x.Parameter.trim()} onClick={e=>{e.stopPropagation();setStatus(x.id,x.Verification_Status==="Verified"?"Pending":"Verified");}}>{x.Verification_Status==="Verified"?"✓":"○"}</button><button className="pv-icon-button" title="Move parameter out of table" aria-label="Move parameter out of table" disabled={saving} onClick={e=>{e.stopPropagation();moveOut(x);}}>↗</button></div></td></tr>)}
               </tbody></table></div></td></tr>;
           }
           return <tr key={r.id} id={`pv-row-${r.id}`} className={r.id===selected?"active":""} onClick={()=>selectRow(r)}>
@@ -495,7 +516,7 @@ export default function ParameterVerificationPage() {
             <td><div className="pv-cell-actions">
               <button type="button" className="pv-icon-button pv-icon-add" title="Insert parameter below" aria-label={`Insert below ${r.Parameter || "new parameter"}`} disabled={saving} onClick={e=>{e.stopPropagation();insert(r);}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
               <button type="button" className="pv-icon-button pv-icon-delete" title="Remove parameter" aria-label={`Remove ${r.Parameter || "new parameter"}`} disabled={saving} onClick={e=>{e.stopPropagation();remove(r);}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button>
-              
+              <button type="button" className={`pv-icon-button pv-icon-verify ${r.Verification_Status==="Verified"?"done":""}`} title={r.Verification_Status==="Verified"?"Mark pending":"Mark verified"} aria-label={`Toggle verification for ${r.Parameter || "new parameter"}`} aria-pressed={r.Verification_Status==="Verified"} disabled={saving||!(r.Parameter||"").trim()} onClick={e=>{e.stopPropagation();setStatus(r.id,r.Verification_Status==="Verified"?"Pending":"Verified");}}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/>{r.Verification_Status==="Verified"&&<path d="m8 12 3 3 5-6"/>}</svg></button>
             </div></td>
           </tr>;})}</Fragment>)}</tbody>
         </table>{!visible.length&&<div className="pv-muted" style={{padding:12}}>No matching fields</div>}
@@ -506,7 +527,7 @@ export default function ParameterVerificationPage() {
         <div className="pv-footer">
           <span title={active?.Review_Flag||undefined}>{active?`Page ${active.Page_No} · Source row ${active.Source_Row}${!validBounds(active.Parameter_BBox)&&(active.Table_ID||!validBounds(active.Value_BBox))?" · No source bounding box":""}`:"Select a row to locate it in the PDF"}</span>
           <span role="status" style={{color:saveState==="error"?"#b91c1c":undefined}}>
-            {saveState==="error"?<span>Operation failed: {saveError} — retry the action</span>:saveState==="saving"?"Saving…":dirty?"Unsaved changes":filename?"✓ All changes saved":""}
+            {saveState==="error"&&dirty?<span>Save failed: {saveError} — click Save to retry</span>:saveState==="saving"?"Saving…":dirty?"Unsaved changes":filename?"✓ All changes saved":""}
           </span>
         </div>
         {message&&<div className="pv-status" role="status">{message}</div>}

@@ -2,7 +2,6 @@ import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { readFile, writeFile, rename, mkdir, stat } from 'node:fs/promises';
 import { randomUUID, createHash } from 'node:crypto';
 import path from 'node:path';
-import { reviewStatus, type ReviewStatus } from './review-status';
 
 type Obj = { text(): Promise<string>; uploaded: Date; etag: string };
 type Bucket = { get(key:string):Promise<Obj|null>; put(key:string, value:string, options?:{onlyIf:{etagMatches:string}}):Promise<unknown> };
@@ -25,12 +24,12 @@ export async function save(key:string,text:string){
   const b=bucket();if(b){await b.put(key,text);return;}
   const p=path.join(process.cwd(),key);await mkdir(path.dirname(p),{recursive:true});const tmp=p+'.'+randomUUID()+'.tmp';await writeFile(tmp,text,'utf8');await rename(tmp,p);
 }
-export type SummaryRow={File_Name:string;Page_No?:unknown;Is_Deleted?:unknown;Is_Manual?:unknown;Verification_Status?:unknown;Document_Review_Status?:unknown};
-export type Status=ReviewStatus;
-export type Summary={file:string;parameters:number;verified:number;pages:number;status:Status;updated:string|null;reviewVersion?:number};
+export type SummaryRow={File_Name:string;Page_No?:unknown;Is_Deleted?:unknown;Is_Manual?:unknown;Verification_Status?:unknown};
+export type Status='Not started'|'In progress'|'All verified'|'Unavailable';
+export type Summary={file:string;parameters:number;verified:number;pages:number;status:Status;updated:string|null};
 export function summarize(file:string,rows:SummaryRow[],updated:string|null):Summary {
  const active=rows.filter(r=>!r.Is_Deleted),verified=active.filter(r=>r.Verification_Status==='Verified').length;
- return {file,parameters:active.length,verified,pages:rows.reduce((n,r)=>Math.max(n,Number(r.Page_No)||0),0),status:reviewStatus(rows),updated,reviewVersion:2};
+ return {file,parameters:active.length,verified,pages:rows.reduce((n,r)=>Math.max(n,Number(r.Page_No)||0),0),status:active.length>0&&verified===active.length?'All verified':verified>0||rows.some(r=>r.Is_Manual||r.Is_Deleted)?'In progress':'Not started',updated};
 }
 export async function updateSummary(file:string,rows:SummaryRow[]){
  const b=bucket();if(!b)return;
