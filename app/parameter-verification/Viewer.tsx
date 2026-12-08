@@ -660,7 +660,7 @@ export default function ParameterVerificationPage() {
           <button type="button" aria-pressed={activeTab==="parameters"} onClick={()=>setActiveTab("parameters")}>Extracted Parameters</button>
           <button type="button" aria-pressed={activeTab==="cfihos"} onClick={()=>setActiveTab("cfihos")}>CFIHOS Mapping</button>
         </nav>
-        {activeTab==="cfihos" && <CfihosMapping key={filename} rows={live} onLocate={selectRow} />}
+        <div style={{display:activeTab==="cfihos"?"contents":"none"}}><CfihosMapping key={filename} rows={live} onLocate={selectRow} /></div>
         <div style={{display:activeTab==="parameters"?"contents":"none"}}>
         <div className="pv-bar"><div><div className="pv-label">Extracted parameters</div><div className="pv-muted">
   {live.length} active records •{" "}
