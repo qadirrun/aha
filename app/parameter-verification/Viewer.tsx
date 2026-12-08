@@ -345,7 +345,7 @@ export default function ParameterVerificationPage() {
   const [filter,setFilter] = useState("");
   const [message,setMessage] = useState("");
   // `saving` locks editing during document changes.
-  const [saving] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [saveState,setSaveState] = useState<"idle"|"saving"|"saved"|"error">("idle");
   const [saveError,setSaveError] = useState("");
   const savedRows = useRef<Parameter[] | null>(null);
@@ -470,58 +470,6 @@ export default function ParameterVerificationPage() {
   };
   const update = (id:string,field:EditableField,value:string) => setRows(prev=>prev.map(r=>r.id===id && r[field]!==value?{...r,[field]:value,Verification_Status:"Pending"}:r));
   const cancelEdit = (id:string,field:EditableField,value:string,status:string) => setRows(prev=>prev.map(r=>r.id===id?{...r,[field]:value,Verification_Status:status}:r));
-  const validateAll = () => {
-  const activeRows = rows.filter(r => !r.Is_Deleted);
-
-  if (!activeRows.length) {
-    setMessage("No active parameters to validate.");
-    return;
-  }
-
-  const validationIssues = validateRecords(activeRows);
-
-  const validationErrors = validationIssues.filter(
-    issue => issue.level === "error"
-  );
-
-  if (validationErrors.length > 0) {
-    setValidationOpen(true);
-    setValidationDetails(true);
-    setMessage(
-      "Resolve all structural errors before validating."
-    );
-    return;
-  }
-
-  const warningCount = validationIssues.filter(
-    issue => issue.level === "warning"
-  ).length;
-
-  const confirmed = window.confirm(
-    `Validate all ${activeRows.length} active parameters?` +
-    (warningCount
-      ? `\n\nThere are ${warningCount} unresolved warnings.`
-      : "") +
-    "\n\nConfirm that you have reviewed the extracted data."
-  );
-
-  if (!confirmed) return;
-
-  setRows(prev =>
-    prev.map(r =>
-      r.Is_Deleted
-        ? r
-        : {
-            ...r,
-            Verification_Status: "Verified",
-          }
-    )
-  );
-
-  setMessage(
-    "All active parameters validated. Click Save to persist changes."
-  );
-};
   useEffect(()=>{
     if(!focusNew.current) return;
     const el = document.getElementById(`pv-row-${focusNew.current}`)?.querySelector("textarea");
@@ -555,14 +503,19 @@ export default function ParameterVerificationPage() {
     return ()=>cancelAnimationFrame(frame);
   },[selected,page,pdfSize,locateRequest]);
   const dirty = savedRows.current !== null && rows !== savedRows.current;
-  // Save only on explicit user action. Keep newer edits dirty if made during a request.
-  const saveChanges = async () => {
-    if (!filename || saving || !dirty || inFlight.current) return;
+  // All review actions use the same persistence and response handling.
+  const persistReview = async (
+    action: "save" | "check" | "validate",
+    acknowledgeWarnings = false
+  ) => {
+    if (!filename || saving || inFlight.current) return;
 
     inFlight.current = true;
     const snapshot = rows;
+    setSaving(true);
     setSaveState("saving");
     setSaveError("");
+    setMessage("");
 
     try {
       const response = await fetch("/api/parameters", {
@@ -571,26 +524,76 @@ export default function ParameterVerificationPage() {
         body: JSON.stringify({
           file: filename,
           rows: snapshot,
-          action: "save",
+          action,
+          acknowledgeWarnings,
         }),
       });
 
       if (!response.ok) throw new Error(await response.text());
 
       const result: SaveResponse = await response.json();
-      const persistedRows = result.rows ?? snapshot;
-      savedRows.current = persistedRows;
+      if (!result.ok || !result.status || !Array.isArray(result.rows)) {
+        throw new Error("Unexpected save response. Check the deployed parameters API and reload the document before retrying.");
+      }
 
-      // Keep newer edits unsaved rather than replacing them.
+      const persistedRows = result.rows;
+      savedRows.current = persistedRows;
       setRows(current => current === snapshot ? persistedRows : current);
-      if (result.status) setDocumentStatus(result.status);
+      setDocumentStatus(result.status);
       setSaveState("saved");
+
+      if (action === "check") {
+        setMessage(result.status === "All verified"
+          ? "Document is already validated."
+          : "Check completed. Ready to validate.");
+      }
+      if (action === "validate") {
+        setValidationOpen(false);
+        setValidationDetails(false);
+        setMessage("Document validated and saved successfully.");
+      }
     } catch (e) {
       setSaveError(String(e));
       setSaveState("error");
+      setMessage(`${action === "check" ? "Check" : action === "validate" ? "Validation" : "Save"} failed: ${String(e)}`);
     } finally {
       inFlight.current = false;
+      setSaving(false);
     }
+  };
+
+  const saveChanges = async () => {
+    if (!dirty) return;
+    await persistReview("save");
+  };
+
+  const checkDocument = async () => {
+    if (!filename || saving || inFlight.current || !live.length) return;
+    setValidationOpen(true);
+    setValidationDetails(false);
+    const found = validateRecords(live);
+    const errorCount = found.filter(issue => issue.level === "error").length;
+    const warningCount = found.filter(issue => issue.level === "warning").length;
+    if (errorCount) {
+      setValidationDetails(true);
+      setMessage(`Resolve ${errorCount} structural errors before proceeding.`);
+      return;
+    }
+    if (warningCount) {
+      setValidationDetails(true);
+      if (!window.confirm(`${warningCount} warnings found.\n\nAcknowledge warnings and save the checked document?`)) return;
+    }
+    await persistReview("check", warningCount > 0);
+  };
+
+  const validateAll = async () => {
+    if (!filename || saving || inFlight.current || !live.length) return;
+    if (dirty || documentStatus !== "Ready to validate") {
+      setMessage("Run Check before validating this document.");
+      return;
+    }
+    if (!window.confirm(`Validate all ${live.length} active parameters?\n\nConfirm that you have reviewed the extracted data against the source document.`)) return;
+    await persistReview("validate");
   };
   useEffect(()=>{
     const handler=(e:BeforeUnloadEvent)=>{
@@ -663,10 +666,14 @@ export default function ParameterVerificationPage() {
           <button type="button" className="pv-icon-button pv-save-button" title={dirty?"Save changes":"No unsaved changes"} aria-label="Save changes" disabled={!filename||saving||!dirty||saveState==="saving"} onClick={()=>void saveChanges()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></svg></button>
           <button
             className="pv-button pv-check-button"
-            disabled={!filename || saving}
+            disabled={!filename || saving || !live.length}
             onClick={() => {
-              setValidationOpen(v => !v);
-              setValidationDetails(false);
+              if (validationOpen && !dirty && (documentStatus === "Ready to validate" || documentStatus === "All verified")) {
+                setValidationOpen(false);
+                setValidationDetails(false);
+              } else {
+                void checkDocument();
+              }
             }}
           >
             <svg
@@ -679,7 +686,7 @@ export default function ParameterVerificationPage() {
               <path d="M11 16h10" />
             </svg>
 
-            {validationOpen ? "Close Check" : "Check"}
+            {validationOpen && !dirty && (documentStatus === "Ready to validate" || documentStatus === "All verified") ? "Close Check" : "Check"}
           </button>
 
           <button
@@ -688,9 +695,12 @@ export default function ParameterVerificationPage() {
               !filename ||
               saving ||
               saveState === "saving" ||
-              live.length === 0
+              live.length === 0 ||
+              dirty ||
+              documentStatus !== "Ready to validate"
             }
-            onClick={validateAll}
+            title={dirty ? "Run Check after editing" : documentStatus === "All verified" ? "Document already validated" : "Run Check before final approval"}
+            onClick={() => void validateAll()}
           >
             <svg
               viewBox="0 0 24 24"
@@ -700,9 +710,10 @@ export default function ParameterVerificationPage() {
               <path d="m12 17 10-10" />
             </svg>
 
-            Validate
+            {documentStatus === "All verified" && !dirty ? "Validated" : "Validate"}
           </button>
         </div></div>
+        <fieldset disabled={saving} style={{border:0,padding:0,margin:0,minWidth:0,display:"contents"}}>
         <div className="pv-toolbar">
           <input className="pv-input" aria-label="Search extracted parameters" placeholder="Search parameters…" value={filter} onChange={e=>setFilter(e.target.value)}/>
           {checked.length>0&&<div className="pv-selection">
@@ -770,10 +781,11 @@ export default function ParameterVerificationPage() {
         {!!live.length&&!filter&&<button className="pv-button pv-insert-first" disabled={saving} onClick={()=>{const first=live[0];const newRow:Parameter={...first,Table_ID:undefined,Table_Title:undefined,Table_Headers:undefined,Table_Values:undefined,Table_Shared:undefined,id:crypto.randomUUID(),Parameter:"",Value:"",Unit:"",Condition:"",Raw_Value:"",Parameter_BBox:null,Value_BBox:null,Source_Row:0,Verification_Status:"Pending",Review_Flag:"Manual entry",Is_Manual:true,Is_Deleted:false};focusNew.current=newRow.id;setRows(old=>[newRow,...old]);selectRow(newRow);}}>+ Insert at beginning</button>}
         </div>
         {rows.some(r=>r.Is_Deleted)&&<details className="pv-removed"><summary>Removed parameters ({rows.filter(r=>r.Is_Deleted).length})</summary>{rows.filter(r=>r.Is_Deleted).map(r=><div key={r.id} style={{display:"flex",justifyContent:"space-between",padding:4}}><span>{r.Parameter}</span><button className="pv-button" disabled={saving} onClick={()=>setRows(old=>old.map(x=>x.id===r.id?{...x,Is_Deleted:false,Verification_Status:"Pending"}:x))}>Restore</button></div>)}</details>}
+        </fieldset>
         <div className="pv-footer">
           <span title={active?.Review_Flag||undefined}>{active?`Page ${active.Page_No} · Source row ${active.Source_Row}${!validBounds(active.Parameter_BBox)&&(active.Table_ID||!validBounds(active.Value_BBox))?" · No source bounding box":""}`:"Select a row to locate it in the PDF"}</span>
           <span role="status" style={{color:saveState==="error"?"#b91c1c":undefined}}>
-            {saveState==="error"&&dirty?<span>Save failed: {saveError} — click Save to retry</span>:saveState==="saving"?"Saving…":dirty?"Unsaved changes":filename?"✓ All changes saved":""}
+            {saveState==="error"?<span>Request failed: {saveError} — retry the action or reload</span>:saveState==="saving"?"Saving…":dirty?"Unsaved changes":filename?"✓ All changes saved":""}
           </span>
         </div>
         {message&&<div className="pv-status" role="status">{message}</div>}

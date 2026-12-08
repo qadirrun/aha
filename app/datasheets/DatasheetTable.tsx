@@ -130,7 +130,8 @@ export default function DatasheetTable() {
 .dm .dm-status[data-status="Unavailable"] {
   color: #dc2626;
   background: #fef2f2;
-}`}</style>
+}`
+        }</style>
       <h1>Datasheet Management</h1>
       <p>Engineering datasheet verification</p>
       <nav className="tabs" aria-label="Dataset">
@@ -244,8 +245,6 @@ export default function DatasheetTable() {
                       "File name",
                       "Extracted pages",
                       "Parameters",
-                      "Verified",
-                      "Progress",
                       "Status",
                       "Action",
                     ].map((h) => (
@@ -255,9 +254,6 @@ export default function DatasheetTable() {
                 </thead>
                 <tbody>
                   {rows.map((r) => {
-                    const pct = r.parameters
-                      ? Math.round((r.verified / r.parameters) * 100)
-                      : 0;
                     return (
                       <tr key={r.file}>
                         <td>
@@ -279,16 +275,6 @@ export default function DatasheetTable() {
                         </td>
                         <td>{r.pages || "—"}</td>
                         <td>{r.parameters}</td>
-                        <td>{r.verified}</td>
-                        <td>
-                          {pct}%
-                          <div className="track">
-                            <div
-                              className="fill"
-                              style={{ width: `${pct}%` }}
-                            />
-                          </div>
-                        </td>
                         <td>
                           <span className="dm-status" data-status={r.status}>
                             <span className="dm-status-dot" />
@@ -304,7 +290,7 @@ export default function DatasheetTable() {
                   })}
                   {!rows.length && (
                     <tr>
-                      <td colSpan={8}>No matching datasheets.</td>
+                      <td colSpan={6}>No matching datasheets.</td>
                     </tr>
                   )}
                 </tbody>
