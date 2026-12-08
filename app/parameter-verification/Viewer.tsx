@@ -95,8 +95,92 @@ const css = `
   .pv-validation{padding:5px 12px;background:#f8fafc;border-bottom:1px solid #e2e8f0;font-size:11px;flex-shrink:0}
   .pv-validation-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-left:auto}
   .pv-validation-controls .pv-button{white-space:nowrap}
-  .pv-validate-button{background:#171717;color:#fff;border-color:#171717}.pv-validate-button:hover:not(:disabled){background:#333;border-color:#333}.pv-validate-button:focus-visible{outline:2px solid #737373;outline-offset:2px}
-  .pv-save-button{width:34px;height:34px;flex:0 0 34px;background:#171717;color:#fff;border-color:#171717}.pv-save-button:hover:not(:disabled){background:#333;border-color:#333}.pv-save-button svg{width:17px;height:17px}
+  .pv-check-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 8px 14px;
+    border: 1px solid #e5e5e5;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #171717;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .pv-check-button:hover:not(:disabled) {
+    background: #f5f5f5;
+    border-color: #d4d4d4;
+  }
+
+  .pv-validate-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .pv-check-button svg,
+  .pv-validate-button svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .pv-validate-button {
+    background: #171717;
+    color: #ffffff;
+    border: 1px solid #171717;
+    border-radius: 999px;
+    padding: 8px 18px;
+    min-height: 34px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: background 0.15s ease;
+  }
+
+  .pv-validate-button:hover:not(:disabled) {
+    background: #333333;
+    border-color: #333333;
+  }
+
+  .pv-validate-button:focus-visible {
+    outline: 2px solid #737373;
+    outline-offset: 2px;
+  }  
+  .pv-save-button {
+    width: 46px;
+    height: 34px;
+    flex: 0 0 46px;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #171717;
+    border: 1px solid #e5e5e5;
+    transition: background 0.15s ease;
+  }
+
+  .pv-save-button:hover:not(:disabled) {
+    background: #f5f5f5;
+    border-color: #d4d4d4;
+  }
+
+  .pv-save-button:disabled {
+    background: #fafafa;
+    color: #a3a3a3;
+    border-color: #e5e5e5;
+    opacity: 1;
+    cursor: not-allowed;
+  }
+
+  .pv-save-button svg {
+    width: 17px;
+    height: 17px;
+  }  
   .pv-validation-result{font:inherit;font-size:11px;font-weight:600;white-space:nowrap;border:0;background:transparent;padding:4px 0}
   .pv-validation-result.clickable{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
   .pv-validation-result:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
@@ -348,6 +432,58 @@ export default function ParameterVerificationPage() {
   const update = (id:string,field:EditableField,value:string) => setRows(prev=>prev.map(r=>r.id===id && r[field]!==value?{...r,[field]:value,Verification_Status:"Pending"}:r));
   const cancelEdit = (id:string,field:EditableField,value:string,status:string) => setRows(prev=>prev.map(r=>r.id===id?{...r,[field]:value,Verification_Status:status}:r));
   const setStatus = (id:string,status:string) => setRows(prev=>prev.map(r=>r.id===id?{...r,Verification_Status:status}:r));
+  const validateAll = () => {
+  const activeRows = rows.filter(r => !r.Is_Deleted);
+
+  if (!activeRows.length) {
+    setMessage("No active parameters to validate.");
+    return;
+  }
+
+  const validationIssues = validateRecords(activeRows);
+
+  const validationErrors = validationIssues.filter(
+    issue => issue.level === "error"
+  );
+
+  if (validationErrors.length > 0) {
+    setValidationOpen(true);
+    setValidationDetails(true);
+    setMessage(
+      "Resolve all structural errors before validating."
+    );
+    return;
+  }
+
+  const warningCount = validationIssues.filter(
+    issue => issue.level === "warning"
+  ).length;
+
+  const confirmed = window.confirm(
+    `Validate all ${activeRows.length} active parameters?` +
+    (warningCount
+      ? `\n\nThere are ${warningCount} unresolved warnings.`
+      : "") +
+    "\n\nConfirm that you have reviewed the extracted data."
+  );
+
+  if (!confirmed) return;
+
+  setRows(prev =>
+    prev.map(r =>
+      r.Is_Deleted
+        ? r
+        : {
+            ...r,
+            Verification_Status: "Verified",
+          }
+    )
+  );
+
+  setMessage(
+    "All active parameters validated. Click Save to persist changes."
+  );
+};
   useEffect(()=>{
     if(!focusNew.current) return;
     const el = document.getElementById(`pv-row-${focusNew.current}`)?.querySelector("textarea");
@@ -454,7 +590,47 @@ export default function ParameterVerificationPage() {
           </span>}
           <button type="button" className="pv-icon-button pv-save-button" title="Preview and export Excel" aria-label="Preview and export Excel" disabled={!filename||saving||saveState==="saving"} onClick={()=>setExcelOpen(true)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v5h4M9 11h7v7H9zM9 14.5h7M12.5 11v7"/></svg></button>
           <button type="button" className="pv-icon-button pv-save-button" title={dirty?"Save changes":"No unsaved changes"} aria-label="Save changes" disabled={!filename||saving||!dirty||saveState==="saving"} onClick={()=>void saveChanges()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></svg></button>
-          <button className="pv-button pv-validate-button" disabled={!filename||saving} onClick={()=>{setValidationOpen(v=>!v);setValidationDetails(false);}}>{validationOpen?"Close validation":"Validate"}</button>
+          <button
+            className="pv-button pv-check-button"
+            disabled={!filename || saving}
+            onClick={() => {
+              setValidationOpen(v => !v);
+              setValidationDetails(false);
+            }}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path d="m3 6 2 2 4-4" />
+              <path d="M11 6h10" />
+              <path d="m3 16 2 2 4-4" />
+              <path d="M11 16h10" />
+            </svg>
+
+            {validationOpen ? "Close check" : "Check"}
+          </button>
+
+          <button
+            className="pv-button pv-validate-button"
+            disabled={
+              !filename ||
+              saving ||
+              saveState === "saving" ||
+              live.length === 0
+            }
+            onClick={validateAll}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path d="m2 12 5 5L17 7" />
+              <path d="m12 17 10-10" />
+            </svg>
+
+            Validate
+          </button>
         </div></div>
         <div className="pv-toolbar">
           <input className="pv-input" aria-label="Search extracted parameters" placeholder="Search parameters…" value={filter} onChange={e=>setFilter(e.target.value)}/>
