@@ -130,6 +130,50 @@ export default function DatasheetTable() {
 .dm .dm-status[data-status="Unavailable"] {
   color: #dc2626;
   background: #fef2f2;
+ }
+
+/* Clickable status summary cards */
+.dm .stat-clickable {
+  text-align: left;
+  padding: 16px;
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  background: #ffffff;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.dm .stat-clickable:hover {
+  border-color: #a3a3a3;
+  background: #fafafa;
+}
+.dm .stat-clickable.stat-active {
+  border-color: #171717;
+  box-shadow: inset 0 0 0 1px #171717;
+}
+.dm .stat-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: #525252;
+}
+.dm .stat-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.dm .stat-clickable strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 26px;
+  font-weight: 650;
+  color: #171717;
+  font-variant-numeric: tabular-nums;
+}
+.dm .stat-clickable:focus-visible {
+  outline: 2px solid #737373;
+  outline-offset: 3px;
 }`
         }</style>
       <h1>Datasheet Management</h1>
@@ -153,18 +197,29 @@ export default function DatasheetTable() {
       </nav>
       <div className="stats">
         {[
-          ["Total files", data?.stats.total],
-          ["All verified", data?.stats.verified],
-          ["Ready to validate", data?.stats.readyToValidate],
-          ["In progress", data?.stats.progress],
-          ["Not started", data?.stats.notStarted],
-          ["Unavailable", data?.stats.unavailable],
-        ].map(([label, n]) => (
-          <div className="stat" key={label}>
-            {label}
-
-            <strong>{loading ? "—" : (n ?? "—")}</strong>
-          </div>
+          { label: "Total files", count: data?.stats.total, status: "All", color: "#171717" },
+          { label: "All verified", count: data?.stats.verified, status: "All verified", color: "#15803d" },
+          { label: "Ready to validate", count: data?.stats.readyToValidate, status: "Ready to validate", color: "#2563eb" },
+          { label: "In progress", count: data?.stats.progress, status: "In progress", color: "#b45309" },
+          { label: "Not started", count: data?.stats.notStarted, status: "Not started", color: "#737373" },
+          { label: "Unavailable", count: data?.stats.unavailable, status: "Unavailable", color: "#dc2626" },
+        ].map((item) => (
+          <button
+            type="button"
+            key={item.label}
+            className={`stat stat-clickable${status === item.status ? " stat-active" : ""}`}
+            aria-pressed={status === item.status}
+            onClick={() => {
+              setStatus(item.status);
+              setPage(1);
+            }}
+          >
+            <span className="stat-heading">
+              <span>{item.label}</span>
+              <span className="stat-dot" aria-hidden="true" style={{ backgroundColor: item.color }} />
+            </span>
+            <strong>{loading ? "—" : (item.count?.toLocaleString() ?? "—")}</strong>
+          </button>
         ))}
       </div>
       <section className="panel">
