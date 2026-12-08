@@ -3,6 +3,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import PdfCanvas from "./PdfCanvas";
 import ExcelExport from "./ExcelExport";
+import CfihosMapping from "./CfihosMapping";
 
 type BBox = [number, number, number, number] | null;
 type Parameter = {
@@ -48,6 +49,11 @@ type SaveResponse = {
   rows?: Parameter[];
 };
 const css = `
+  .pv-review-tabs{display:flex;gap:20px;padding:0 14px;border-bottom:1px solid #e5e7eb;flex-wrap:wrap}
+  .pv-review-tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:13px 2px 11px;font:inherit;font-size:13px;color:#737373;cursor:pointer}
+  .pv-review-tabs button[aria-pressed=true]{border-bottom-color:#171717;color:#171717;font-weight:650}
+  .pv-review-tabs button:focus-visible{outline:2px solid #737373;outline-offset:-2px}
+
   .pv-root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#17253b;background:#f4f7fb;min-height:100vh;padding:24px}
   .pv-header{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
   .pv-title{font-size:24px;font-weight:750;margin:0}.pv-sub{color:#64748b;font-size:13px;margin:5px 0}
@@ -333,6 +339,7 @@ export default function ParameterVerificationPage() {
   const [validationOpen,setValidationOpen] = useState(false);
   const [validationDetails,setValidationDetails] = useState(false);
   const [filename,setFilename] = useState("");
+  const [activeTab,setActiveTab] = useState<"parameters"|"cfihos">("parameters");
   const [documentStatus, setDocumentStatus] =
     useState<DocumentStatus>("Not started");
   const [rows,setRows] = useState<Parameter[]>([]);
@@ -376,7 +383,7 @@ export default function ParameterVerificationPage() {
     setDocumentStatus(body.status ?? "Not started");
     const current = file || body.files[0] || "";
     pendingLocate.current=null;
-    setFilename(current); setPdfSize(null); setPages(1); setFilter("");
+    setActiveTab("parameters"); setFilename(current); setPdfSize(null); setPages(1); setFilter("");
     savedRows.current=body.rows;  setSaveState("saved"); setSaveError("");
     setExcelOpen(false); setValidationOpen(false); setValidationDetails(false); setRows(body.rows); setChecked([]); setConfig(false); setManage(null); setSectionOpen(false); setSectionName(""); setCollapsed([]);
     setSelected(body.rows.find(r=>!r.Is_Deleted)?.id || null);
@@ -648,7 +655,14 @@ export default function ParameterVerificationPage() {
           </div>:<div>No PDF selected</div>}
         </div><div className="pv-legend"><span><i className="pv-dot" style={{background:"#2563eb"}}/>Parameter location</span><span><i className="pv-dot" style={{background:"#169b51"}}/>Value location</span></div>
       </section>
-      <section className="pv-card"><div className="pv-bar"><div><div className="pv-label">Extracted parameters</div><div className="pv-muted">
+      <section className="pv-card">
+        <nav className="pv-review-tabs" aria-label="Review workspace">
+          <button type="button" aria-pressed={activeTab==="parameters"} onClick={()=>setActiveTab("parameters")}>Extracted Parameters</button>
+          <button type="button" aria-pressed={activeTab==="cfihos"} onClick={()=>setActiveTab("cfihos")}>CFIHOS Mapping</button>
+        </nav>
+        {activeTab==="cfihos" && <CfihosMapping key={filename} rows={live} onLocate={selectRow} />}
+        <div style={{display:activeTab==="parameters"?"contents":"none"}}>
+        <div className="pv-bar"><div><div className="pv-label">Extracted parameters</div><div className="pv-muted">
   {live.length} active records •{" "}
   {rows.filter(r => r.Is_Deleted).length} removed
 </div>
@@ -789,6 +803,7 @@ export default function ParameterVerificationPage() {
           </span>
         </div>
         {message&&<div className="pv-status" role="status">{message}</div>}
+        </div>
       </section>
     </div>
   </div>;
