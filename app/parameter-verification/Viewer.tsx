@@ -431,7 +431,6 @@ export default function ParameterVerificationPage() {
   };
   const update = (id:string,field:EditableField,value:string) => setRows(prev=>prev.map(r=>r.id===id && r[field]!==value?{...r,[field]:value,Verification_Status:"Pending"}:r));
   const cancelEdit = (id:string,field:EditableField,value:string,status:string) => setRows(prev=>prev.map(r=>r.id===id?{...r,[field]:value,Verification_Status:status}:r));
-  const setStatus = (id:string,status:string) => setRows(prev=>prev.map(r=>r.id===id?{...r,Verification_Status:status}:r));
   const validateAll = () => {
   const activeRows = rows.filter(r => !r.Is_Deleted);
 
@@ -584,7 +583,10 @@ export default function ParameterVerificationPage() {
           </div>:<div>No PDF selected</div>}
         </div><div className="pv-legend"><span><i className="pv-dot" style={{background:"#2563eb"}}/>Parameter location</span><span><i className="pv-dot" style={{background:"#169b51"}}/>Value location</span></div>
       </section>
-      <section className="pv-card"><div className="pv-bar"><div><div className="pv-label">Extracted parameters</div><div className="pv-muted">{live.length} active records • {live.filter(r=>r.Verification_Status==="Verified").length} verified • {rows.filter(r=>r.Is_Deleted).length} removed</div></div><div className="pv-validation-controls">
+      <section className="pv-card"><div className="pv-bar"><div><div className="pv-label">Extracted parameters</div><div className="pv-muted">
+  {live.length} active records •{" "}
+  {rows.filter(r => r.Is_Deleted).length} removed
+</div></div><div className="pv-validation-controls">
           {validationOpen&&<span role="status" title={`${live.length} records checked; ${issueIds.size} need review. Structural validation only; OCR accuracy is not checked.`}>
             {issues.length?<button type="button" className="pv-validation-result clickable" style={{color:errors?"#b91c1c":"#92400e"}} aria-expanded={validationDetails} onClick={()=>setValidationDetails(v=>!v)}>{errors} errors · {issues.length-errors} warnings {validationDetails?"▴":"▾"}</button>:<span className="pv-validation-result" style={{color:"#15803d"}}>✓ No structural issues</span>}
           </span>}
@@ -608,7 +610,7 @@ export default function ParameterVerificationPage() {
               <path d="M11 16h10" />
             </svg>
 
-            {validationOpen ? "Close check" : "Check"}
+            {validationOpen ? "Close Check" : "Check"}
           </button>
 
           <button
@@ -682,7 +684,7 @@ export default function ParameterVerificationPage() {
               {(["Parameter","Unit"] as EditableField[]).map(field=><td key={field}><EditableCell row={x} field={field} disabled={saving} onSelect={()=>selectRow(x)} onChange={v=>update(x.id,field,v)} onCancel={(v,status)=>cancelEdit(x.id,field,v,status)}/></td>)}
               {(x.Table_Shared?[0]:names.map((_,j)=>j)).map(j=><td key={j} colSpan={x.Table_Shared?names.length:1}><input className="pv-cell" aria-label={`${x.Parameter} ${x.Table_Shared?"shared value":names[j]}`} value={x.Table_Values?.[j]||""} placeholder="—" disabled={saving} onFocus={()=>selectRow(x)} onChange={e=>{const vals=names.map((_,k)=>k===j?e.target.value:x.Table_Values?.[k]||"");changeTable(x.id,{Table_Values:vals});}}/></td>)}
               <td><input type="checkbox" title="One value across all columns" aria-label={`Shared value for ${x.Parameter}`} checked={!!x.Table_Shared} disabled={saving} onChange={e=>{if(e.target.checked && (x.Table_Values||[]).slice(1).some(v=>v.trim())){setMessage("Clear the other value cells before marking this row shared.");return;}changeTable(x.id,{Table_Shared:e.target.checked});}}/></td>
-              <td><div className="pv-cell-actions"><button className="pv-icon-button pv-icon-add" title="Insert below" disabled={saving} onClick={e=>{e.stopPropagation();insert(x);}}>+</button><button className="pv-icon-button pv-icon-delete" title="Remove parameter" disabled={saving} onClick={e=>{e.stopPropagation();remove(x);}}>×</button><button className={`pv-icon-button pv-icon-verify ${x.Verification_Status==="Verified"?"done":""}`} title="Toggle verification" disabled={saving||!x.Parameter.trim()} onClick={e=>{e.stopPropagation();setStatus(x.id,x.Verification_Status==="Verified"?"Pending":"Verified");}}>{x.Verification_Status==="Verified"?"✓":"○"}</button><button className="pv-icon-button" title="Move parameter out of table" aria-label="Move parameter out of table" disabled={saving} onClick={e=>{e.stopPropagation();moveOut(x);}}>↗</button></div></td></tr>)}
+              <td><div className="pv-cell-actions"><button className="pv-icon-button pv-icon-add" title="Insert below" disabled={saving} onClick={e=>{e.stopPropagation();insert(x);}}>+</button><button className="pv-icon-button pv-icon-delete" title="Remove parameter" disabled={saving} onClick={e=>{e.stopPropagation();remove(x);}}>×</button><button className="pv-icon-button" title="Move parameter out of table" aria-label="Move parameter out of table" disabled={saving} onClick={e=>{e.stopPropagation();moveOut(x);}}>↗</button></div></td></tr>)}
               </tbody></table></div></td></tr>;
           }
           return <tr key={r.id} id={`pv-row-${r.id}`} className={r.id===selected?"active":""} onClick={()=>selectRow(r)}>
@@ -692,7 +694,6 @@ export default function ParameterVerificationPage() {
             <td><div className="pv-cell-actions">
               <button type="button" className="pv-icon-button pv-icon-add" title="Insert parameter below" aria-label={`Insert below ${r.Parameter || "new parameter"}`} disabled={saving} onClick={e=>{e.stopPropagation();insert(r);}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
               <button type="button" className="pv-icon-button pv-icon-delete" title="Remove parameter" aria-label={`Remove ${r.Parameter || "new parameter"}`} disabled={saving} onClick={e=>{e.stopPropagation();remove(r);}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button>
-              <button type="button" className={`pv-icon-button pv-icon-verify ${r.Verification_Status==="Verified"?"done":""}`} title={r.Verification_Status==="Verified"?"Mark pending":"Mark verified"} aria-label={`Toggle verification for ${r.Parameter || "new parameter"}`} aria-pressed={r.Verification_Status==="Verified"} disabled={saving||!(r.Parameter||"").trim()} onClick={e=>{e.stopPropagation();setStatus(r.id,r.Verification_Status==="Verified"?"Pending":"Verified");}}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/>{r.Verification_Status==="Verified"&&<path d="m8 12 3 3 5-6"/>}</svg></button>
             </div></td>
           </tr>;})}</Fragment>)}</tbody>
         </table>{!visible.length&&<div className="pv-muted" style={{padding:12}}>No matching fields</div>}
