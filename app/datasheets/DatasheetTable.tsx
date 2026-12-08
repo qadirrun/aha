@@ -130,8 +130,7 @@ export default function DatasheetTable() {
 .dm .dm-status[data-status="Unavailable"] {
   color: #dc2626;
   background: #fef2f2;
-}`
-        }</style>
+}`}</style>
       <h1>Datasheet Management</h1>
       <p>Engineering datasheet verification</p>
       <nav className="tabs" aria-label="Dataset">

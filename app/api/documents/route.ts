@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { read, docKey, cloudStorage, missing, type Summary } from '../../../lib/storage';
+import { read, docKey, cloudStorage, missing, summarize, type Summary, type Status } from '../../../lib/storage';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
-type Row={File_Name:string; Page_No?:number; Is_Deleted?:boolean; Is_Manual?:boolean; Verification_Status?:string};
-type Status='Not started'|'In progress'|'All verified'|'Unavailable';
+type Row={File_Name:string; Page_No?:number; Is_Deleted?:boolean; Is_Manual?:boolean; Verification_Status?:string; Document_Review_Status?:Status};
 function dataset(file:string){const n=file.toUpperCase();return /(?:^|[_-])BNCPP(?:[_-]|\.|$)/.test(n)?'BNCPP':/(?:^|[_-])BOCPP(?:[_-]|\.|$)/.test(n)?'BOCPP':'UNCLASSIFIED';}
 export async function GET(req:NextRequest){try{
  const p=req.nextUrl.searchParams;
@@ -26,13 +25,19 @@ export async function GET(req:NextRequest){try{
    let rows:Row[];let updated:string|null=null;
    try{const obj=await read(target);rows=obj.text.split('\n').filter(s=>s.trim()).map(s=>JSON.parse(s));updated=obj.updated;}
    catch(e){if(!missing(e))throw e;if(!sample){try{sample=JSON.parse((await read('data/parameters.json')).text) as Row[];}catch(x){if(!missing(x))throw x;sample=[];}}rows=sample.filter(r=>r.File_Name===file);if(!rows.length)throw new Error('Missing extraction');}
-   const active=rows.filter(r=>!r.Is_Deleted);const verified=active.filter(r=>r.Verification_Status==='Verified').length;
-   const status:Status=active.length>0&&verified===active.length?'All verified':verified>0||rows.some(r=>r.Is_Manual||r.Is_Deleted)?'In progress':'Not started';
-   return {file,parameters:active.length,verified,pages:Math.max(0,...rows.map(r=>Number(r.Page_No)||0)),status,updated};
+   const storedStatus = rows[0]?.Document_Review_Status;
+   const reviewStatus =
+     storedStatus === 'Not started' ||
+     storedStatus === 'In progress' ||
+     storedStatus === 'Ready to validate' ||
+     storedStatus === 'All verified'
+       ? storedStatus
+       : undefined;
+   return summarize(file, rows, updated, reviewStatus);
   }catch{return {file,parameters:0,verified:0,pages:0,status:'Unavailable' as Status,updated:null};}
  })))}
  }
- const stats={total:summaries.length,verified:summaries.filter(r=>r.status==='All verified').length,progress:summaries.filter(r=>r.status==='In progress').length,notStarted:summaries.filter(r=>r.status==='Not started').length,unavailable:summaries.filter(r=>r.status==='Unavailable').length};
+ const stats={total:summaries.length,verified:summaries.filter(r=>r.status==='All verified').length,readyToValidate:summaries.filter(r=>r.status==='Ready to validate').length,progress:summaries.filter(r=>r.status==='In progress').length,notStarted:summaries.filter(r=>r.status==='Not started').length,unavailable:summaries.filter(r=>r.status==='Unavailable').length};
  const q=(p.get('q')||'').trim().toLowerCase(),status=p.get('status')||'All';
  const filtered=summaries.filter(r=>r.file.toLowerCase().includes(q)&&(status==='All'||r.status===status));
  const size=25,totalPages=Math.max(1,Math.ceil(filtered.length/size)),requested=Number(p.get('page')||1),page=Math.min(totalPages,Math.max(1,Number.isFinite(requested)?Math.floor(requested):1));
