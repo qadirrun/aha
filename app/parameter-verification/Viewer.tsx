@@ -82,6 +82,8 @@ const css = `
   .pv-pdf{position:relative;box-shadow:0 3px 14px #0002;background:white;flex:none;align-self:flex-start;width:max-content;height:max-content;line-height:0}
   .pv-box{position:absolute;box-sizing:border-box;border:1px solid;pointer-events:none;z-index:3;background:transparent}
   .pv-param-box{border-color:#2563eb;background:transparent}.pv-value-box{border-color:#169b51;background:transparent}
+  .pv-preview-scroll[data-highlight="yellow"] .pv-param-box{border:1px solid #eab308;background:rgba(250,204,21,.32);border-radius:2px;mix-blend-mode:multiply}
+  .pv-preview-scroll[data-highlight="yellow"] .pv-value-box{border:1px solid #f59e0b;background:rgba(250,204,21,.42);border-radius:2px;mix-blend-mode:multiply}
   .pv-list{padding:12px;max-height:54vh;overflow:auto}.pv-item{width:100%;text-align:left;display:grid;grid-template-columns:1fr auto;gap:8px;border:1px solid #e6eaf0;background:white;border-radius:8px;padding:11px;margin-bottom:7px;cursor:pointer}
   .pv-row{display:flex;align-items:center;gap:5px;margin-bottom:5px}
   .pv-row .pv-item{flex:1;min-width:0;margin:0;padding:7px 9px}
@@ -365,7 +367,7 @@ export default function ParameterVerificationPage() {
   const [pdfWidth,setPdfWidth] = useState(750);
   const [zoom,setZoom] = useState(1);
   const [panMode,setPanMode] = useState(true);
-  const [highlight,setHighlight] = useState("outline");
+  const [highlight,setHighlight] = useState("yellow");
   const [filter,setFilter] = useState("");
   const [message,setMessage] = useState("");
   // `saving` locks editing during document changes.
@@ -678,7 +680,7 @@ export default function ParameterVerificationPage() {
           <button className="pv-button" onClick={()=>setZoom(v=>Math.max(.5,v-.25))}>−</button><span className="pv-count">{Math.round(zoom*100)}%</span><button className="pv-button" onClick={()=>setZoom(v=>Math.min(5,v+.25))}>+</button>
           <button className="pv-button" onClick={()=>setZoom(1)}>Fit</button>
         </div></div>
-        <div className="pv-toolbar"><button className="pv-button" aria-pressed={panMode} onClick={()=>setPanMode(true)} style={panMode?{background:"#171717",color:"white"}:undefined}>Pan</button><button className="pv-button" aria-pressed={!panMode} onClick={()=>setPanMode(false)} style={!panMode?{background:"#171717",color:"white"}:undefined}>Select text</button><select aria-label="PDF highlights" className="pv-select" style={{width:"auto"}} value={highlight} onChange={e=>setHighlight(e.target.value)}><option value="outline">Outline</option><option value="corners">Corners</option><option value="none">No highlight</option></select><span className="pv-muted">Pinch to zoom in Pan mode</span></div>
+        <div className="pv-toolbar"><button className="pv-button" aria-pressed={panMode} onClick={()=>setPanMode(true)} style={panMode?{background:"#171717",color:"white"}:undefined}>Pan</button><button className="pv-button" aria-pressed={!panMode} onClick={()=>setPanMode(false)} style={!panMode?{background:"#171717",color:"white"}:undefined}>Select text</button><select aria-label="PDF highlights" className="pv-select" style={{width:"auto"}} value={highlight} onChange={e=>setHighlight(e.target.value)}><option value="yellow">Yellow highlight</option><option value="outline">Outline</option><option value="corners">Corners</option><option value="none">No highlight</option></select><span className="pv-muted">Pinch to zoom in Pan mode</span></div>
         <div ref={measureRef} className="pv-preview-scroll" data-pan={panMode} data-highlight={highlight}>
           {filename ? <div className="pv-pdf">
             <PdfCanvas key={filename} url={pdfUrl} page={page} width={Math.round(pdfWidth*zoom)} onPages={setPages} onSize={setPdfSize} />
