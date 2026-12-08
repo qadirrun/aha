@@ -90,64 +90,86 @@ export default function CfihosMapping<T extends SourceRow>({ rows, onLocate, fil
   }
   return <div className="cfm">
     <style>{`
-      .cfm{color:#171717;min-width:0;font-size:13px;display:flex;flex-direction:column;flex:1}
-      .cfm-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 14px;flex-wrap:wrap}
-      .cfm-title{font-size:16px;font-weight:650;margin:0 0 4px}
-      .cfm-muted{color:#737373;font-size:12px;line-height:1.5}
-      .cfm-action{border:1px solid #e5e5e5;border-radius:999px;padding:8px 14px;background:#171717;color:white;font:inherit}
-      .cfm-action:disabled{background:#f5f5f5;color:#737373;cursor:not-allowed}
-      .cfm-notice{margin:0 14px 12px;padding:10px 12px;background:#fafafa;border:1px solid #e5e5e5;border-radius:7px;color:#525252;font-size:12px;line-height:1.5}
-      .cfm-search{margin:0 14px 12px;padding:9px 11px;border:1px solid #d4d4d4;border-radius:7px;background:white;font:inherit;color:inherit;min-width:0}
-      .cfm-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 65px 20px;gap:10px;align-items:center;text-align:left}
-      .cfm-columns{background:#f5f5f5;color:#525252;font-size:11px;font-weight:600;padding:10px 14px}
-      .cfm-list{max-height:65vh;overflow:auto;min-height:100px}
-      .cfm-record{border-bottom:1px solid #ededed}
-      .cfm-row{width:100%;padding:12px 14px;border:0;background:white;color:inherit;font:inherit;cursor:pointer}
-      .cfm-row:hover,.cfm-row[aria-expanded=true]{background:#fafafa}
-      .cfm-row:focus-visible,.cfm-search:focus-visible{outline:2px solid #737373;outline-offset:-2px}
-      .cfm-name{font-weight:600;overflow-wrap:anywhere;display:block;margin-bottom:4px}
-      .cfm-value{display:block;font-size:12px;color:#737373;overflow-wrap:anywhere;line-height:1.5}
-      .cfm-detail{margin:0 14px 12px;background:#fafafa;border:1px solid #e5e5e5;border-radius:8px;padding:14px;display:grid;gap:12px}
-      .cfm-details-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-      .cfm-detail dt{font-size:11px;color:#737373;margin-bottom:4px}.cfm-detail dd{margin:0;overflow-wrap:anywhere;line-height:1.5}
-      .cfm-detail dl{margin:0}.cfm-footer{padding:12px 14px;color:#737373;font-size:11px;border-top:1px solid #ededed}
-      .cfm-locate{justify-self:end;border:1px solid #d4d4d4;border-radius:999px;background:white;padding:7px 12px;color:#171717;cursor:pointer;font:inherit;font-size:12px}
-      @media(max-width:520px){.cfm-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px 14px;gap:6px}.cfm-row,.cfm-columns{padding-left:8px;padding-right:8px}}
-      .cfm-tools{display:flex;gap:8px;margin:0 14px 12px;flex-wrap:wrap}.cfm-tools .cfm-search{margin:0;flex:1}.cfm-tools select,.cfm-detail input{border:1px solid #d4d4d4;border-radius:7px;padding:8px;background:white;color:inherit;font:inherit}.cfm-choice{display:block;width:100%;text-align:left;background:white;border:1px solid #e5e5e5;border-radius:7px;padding:10px;margin-top:6px;color:inherit;font:inherit;cursor:pointer}.cfm-choice:hover,.cfm-choice[aria-pressed=true]{border-color:#171717}.cfm-choice p{margin:4px 0;font-size:12px;line-height:1.5}.cfm-buttons{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.cfm-action{cursor:pointer}
+      .cfm{color:#171717;min-width:0;font-size:14px;display:flex;flex-direction:column;flex:1;background:white;container-type:inline-size}
+      .cfm-head{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 20px 16px;flex-wrap:wrap}
+      .cfm-title{font-size:20px;font-weight:650;letter-spacing:-.025em;margin:0 0 6px}
+      .cfm-muted,.cfm-value{color:#737373;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+      .cfm button,.cfm input,.cfm select{font:inherit;box-sizing:border-box}
+      .cfm button{cursor:pointer}.cfm button:disabled{opacity:.45;cursor:not-allowed}
+      .cfm-action,.cfm-locate{border:1px solid #171717;border-radius:999px;padding:10px 16px;background:#171717;color:white;font-weight:500;min-height:38px}
+      .cfm-locate{background:white;color:#262626;border-color:#dedede}.cfm-locate:hover:not(:disabled){background:#f5f5f5}
+      .cfm-action:hover:not(:disabled){background:#333}
+      .cfm-notice{margin:0 20px 14px;color:#525252;font-size:12px;line-height:1.6;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+      .cfm-notice.error{color:#b91c1c}.cfm-notice.attention{color:#92400e}
+      .cfm-tools{display:flex;gap:10px;margin:0 20px 18px;flex-wrap:wrap}
+      .cfm-search,.cfm-tools select,.cfm-lookup{padding:11px 12px;border:1px solid #dedede;border-radius:9px;background:white;color:inherit;min-width:0}
+      .cfm-search{flex:1 1 180px}.cfm-lookup{width:100%;margin:12px 0 6px}
+      .cfm-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 58px 18px;gap:14px;align-items:center;text-align:left}
+      .cfm-columns{background:#f5f5f5;color:#666;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:13px 20px;border-radius:8px;margin:0 12px}
+      .cfm-list{max-height:65vh;overflow:auto;min-height:100px;padding:0 12px}
+      .cfm-record{border-bottom:1px solid #eee}
+      .cfm-row{width:100%;min-height:76px;padding:16px 8px;border:0;background:white;color:inherit;border-radius:8px}
+      .cfm-row:hover,.cfm-row[aria-expanded=true]{background:#f8f8f8}
+      .cfm button:focus-visible,.cfm input:focus-visible,.cfm select:focus-visible{outline:2px solid #737373;outline-offset:2px}
+      .cfm-name{font-weight:600;overflow-wrap:anywhere;display:block;line-height:1.5}
+      .cfm-code{display:block;color:#646464;font-size:12px;line-height:1.6;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;margin-top:4px}
+      .cfm-value{display:block;margin-top:4px}.cfm-confirmed{display:block;color:#15803d;font-size:12px;margin-top:5px}
+      .cfm-score{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+      .cfm-detail{margin:8px 4px 20px;background:#f8f8f8;border:1px solid #e8e8e8;border-radius:12px;padding:18px;display:grid;gap:16px}
+      .cfm-detail-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600}
+      .cfm-candidates{display:grid;gap:10px}
+      .cfm-choice{display:block;width:100%;text-align:left;background:white;border:1px solid #dedede;border-radius:10px;padding:16px;color:inherit}
+      .cfm-choice:hover:not(:disabled){border-color:#737373}.cfm-choice[aria-pressed=true]{border-color:#171717;box-shadow:inset 0 0 0 1px #171717}
+      .cfm-choice-head{display:flex;align-items:flex-start;gap:12px}.cfm-rank{flex:none;width:28px;height:28px;background:#f1f1f1;border-radius:7px;display:grid;place-items:center;color:#525252;font-size:12px;font-weight:600}
+      .cfm-choice-main{flex:1;min-width:0}.cfm-choice p,.cfm-selected p{margin:12px 0 0;font-size:13px;line-height:1.65;color:#525252;overflow-wrap:anywhere;white-space:pre-wrap}
+      .cfm-selected{padding:16px;border:1px solid #dedede;background:white;border-radius:10px}
+      .cfm-buttons{display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+      .cfm-detail-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+      .cfm-link{border:0;background:transparent;color:#525252;padding:8px 0;text-decoration:underline;text-underline-offset:3px}
+      .cfm-footer{padding:16px 20px;color:#737373;font-size:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+      @container(max-width:440px){.cfm-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 44px 14px;gap:7px}.cfm-head{padding:16px 12px}.cfm-tools,.cfm-notice{margin-left:12px;margin-right:12px}.cfm-detail{padding:12px}.cfm-choice{padding:12px}.cfm-columns{padding:12px 8px}.cfm-choice-head{gap:8px}}
     `}</style>
-    <div className="cfm-head"><div><h2 className="cfm-title">Property mapping</h2><div className="cfm-muted">{active.length} parameters · {confirmedCount} confirmed</div></div><div className="cfm-buttons"><button type="button" className="cfm-locate" disabled={!loaded||!mappingDirty||sourceDirty||savingMappings||busy} onClick={()=>void persist()}>{savingMappings?"Saving…":"Save mapping"}</button><button type="button" className="cfm-action" disabled={!loaded||busy||savingMappings||!active.length} onClick={()=>void runMatching()}>{busy?"Matching…":"Run matching"}</button></div></div>
-    <div className="cfm-notice" role="status">{sourceDirty?"Save extracted parameters before saving mappings. ":""}{storageMessage}{mappingDirty?" · Unsaved confirmations":""}{!loaded&&filename&&<button type="button" className="cfm-locate" onClick={()=>setReload(v=>v+1)}>Retry load</button>}</div>
-    <div className="cfm-notice" role="status">{error || (busy?"Comparing parameter names against the reference masterlist…":matches.length?`${matches.filter(m=>m.status==="suggested").length} suggested · ${matches.filter(m=>m.status==="review").length} need review · ${matches.filter(m=>m.status==="unmatched").length} unmatched. Scores are lexical similarity, not probabilities. Confirm mappings before saving.`:result?"Source changed. Run matching again.":"Run matching to generate suggestions from the CFIHOS property masterlist.")}</div>
-    <div className="cfm-tools"><input className="cfm-search" aria-label="Search source parameters" placeholder="Search parameters, properties or codes…" value={query} onChange={e => setQuery(e.target.value)} /><select aria-label="Mapping status" value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="all">All</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="unmatched">No mapping</option></select></div>
-    <div className="cfm-grid cfm-columns"><span>Extracted parameter</span><span>CFIHOS property</span><span>Similarity</span><span /></div>
+    <div className="cfm-head">
+      <div><h2 className="cfm-title">Property mapping</h2><div className="cfm-muted">{confirmedCount} of {active.length} parameters confirmed</div></div>
+      <div className="cfm-buttons">
+        <button type="button" className="cfm-locate" title="Save mapping" aria-label="Save mapping" disabled={!loaded||!mappingDirty||sourceDirty||savingMappings||busy} onClick={()=>void persist()}>{savingMappings?"Saving…":<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2ZM7 3v6h10V3M7 21v-8h10v8"/></svg>}</button>
+        <button type="button" className="cfm-action" disabled={!loaded||busy||savingMappings||!active.length} onClick={()=>void runMatching()}>{busy?"Matching…":"Run matching"}</button>
+      </div>
+    </div>
+    {(sourceDirty||!loaded||mappingDirty||savingMappings||(storageMessage&&storageMessage!=="Saved mappings loaded."))&&<div className={`cfm-notice ${sourceDirty||mappingDirty?"attention":""}`} role="status">{sourceDirty?"Save extracted parameters before saving mappings. ":""}{storageMessage!=="Saved mappings loaded."&&storageMessage}{mappingDirty?" · Unsaved confirmations":""}{!loaded&&filename&&<button type="button" className="cfm-link" onClick={()=>setReload(v=>v+1)}>Retry load</button>}</div>}
+    {(error||busy||(result&&!matches.length))&&<div className={`cfm-notice ${error?"error":""}`} role="status">{error||(busy?"Matching parameters…":"Source changed. Run matching again.")}</div>}
+    <div className="cfm-tools"><input className="cfm-search" aria-label="Search parameters, properties or codes" placeholder="Search parameters, properties or codes…" value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label="Mapping status" value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="all">All parameters</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="unmatched">No mapping</option></select></div>
+    <div className="cfm-grid cfm-columns"><span>Parameter</span><span>CFIHOS property / code</span><span>Match</span><span/></div>
     <div className="cfm-list">
-      {visible.map(row => {
-        const isOpen = expanded === row.id;
-        const match=byId.get(row.id);const chosen=selection(row);const top=chosen?.property||match?.candidates[0];const scored=chosen?chosen.candidate:match?.candidates[0];
+      {visible.map(row=>{
+        const isOpen=expanded===row.id;
+        const match=byId.get(row.id);const chosen=selection(row);const top=chosen?.property||match?.candidates[0];
+        const scored=chosen?(chosen.candidate||match?.candidates.find(c=>c.code===chosen.property.code)):match?.candidates[0];
+        const scoreColor=(score:number|undefined)=>score===undefined?"#737373":score>=85?"#15803d":"#b45309";
         return <div key={row.id} className="cfm-record">
-          <button type="button" className="cfm-grid cfm-row" aria-expanded={isOpen} onClick={() => { setExpanded(isOpen ? null : row.id);setManual(null); if (!isOpen) onLocate(row); }}>
-            <span><span className="cfm-name">{row.Parameter || "Unnamed parameter"}</span><span className="cfm-value">{valueText(row)}</span></span>
-            <span><span className="cfm-name">{top?.name||(match?"No match":"Not mapped")}</span>{top&&<span className="cfm-value">{chosen?.confirmed?"Confirmed":chosen?"Selected — pending":match?.status==="review"?"Needs review":"Suggested"}</span>}</span><span style={{color:match?.status==="suggested"?"#15803d":top?"#b45309":"#737373"}}>{scored?`${scored.score}%`:chosen?"Manual":"—"}</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d={isOpen ? "m6 15 6-6 6 6" : "m6 9 6 6 6-6"} /></svg>
+          <button type="button" className="cfm-grid cfm-row" aria-expanded={isOpen} onClick={()=>{setExpanded(isOpen?null:row.id);setManual(null);if(!isOpen)onLocate(row);}}>
+            <span><span className="cfm-name">{row.Parameter||"Unnamed parameter"}</span><span className="cfm-value">{valueText(row)}</span>{row.Condition&&<span className="cfm-value">{row.Condition}</span>}</span>
+            <span><span className="cfm-name">{top?.name||(match?"No match":"Not mapped")}</span>{top&&<span className="cfm-code">{top.code}</span>}{chosen?.confirmed?<span className="cfm-confirmed">✓ Confirmed</span>:top&&<span className="cfm-value">Pending review</span>}</span>
+            <span className="cfm-score" title="Lexical similarity, not probability of correctness" style={{color:scoreColor(scored?.score)}}>{scored?`${scored.score}%`:"—"}</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#737373" strokeWidth="1.7" aria-hidden="true"><path d={isOpen?"m6 15 6-6 6 6":"m6 9 6 6 6-6"}/></svg>
           </button>
-          {isOpen && <div className="cfm-detail">
-            <dl className="cfm-details-grid">
-              <div><dt>Source section</dt><dd>{row.Section || "—"}</dd></div>
-              <div><dt>Source page</dt><dd>Page {row.Page_No}</dd></div>
-              <div><dt>Equipment tag</dt><dd>{row.Tag_No || "—"}</dd></div>
-              <div><dt>Context</dt><dd>{row.Condition || "—"}</dd></div>
-              <div><dt>CFIHOS code</dt><dd>{top?.code||"Not assigned"}</dd></div>
-              <div><dt>Mapping method</dt><dd>{scored?.method||(chosen?"Manual selection":"—")}</dd></div>
-            </dl>
-            <dl><dt>Property description</dt><dd className="cfm-muted">{top?.description||"No suggested property definition."}</dd></dl>
-            {!!match?.candidates.length && <div><strong>Ranked candidates</strong>{match.candidates.map(c=><button type="button" className="cfm-choice" key={c.code} aria-pressed={top?.code===c.code} onClick={()=>choose(row,c,c)}><strong>{c.name} · {c.score}%</strong><div className="cfm-muted">{c.code}</div><p>{c.description}</p></button>)}</div>}
-            {manual===row.id&&<div><strong>Search reference properties</strong><input style={{display:"block",width:"100%",boxSizing:"border-box",marginTop:8}} aria-label="Search reference properties" value={lookup} onChange={e=>setLookup(e.target.value)} placeholder="Property name, code or description"/><div className="cfm-muted" role="status">{lookupStatus||"Enter at least 2 characters"}</div><div style={{maxHeight:260,overflow:"auto"}}>{found.map(p=><button type="button" className="cfm-choice" key={p.code} onClick={()=>choose(row,p)}><strong>{p.name}</strong><div className="cfm-muted">{p.code}</div><p>{p.description}</p></button>)}</div></div>}
-            <div className="cfm-buttons"><button type="button" className="cfm-locate" onClick={()=>onLocate(row)}>Locate in PDF</button><button type="button" className="cfm-locate" onClick={()=>{setManual(manual===row.id?null:row.id);setLookup("");setFound([]);}}> {manual===row.id?"Close search":"Change property"}</button>{chosen&&<button type="button" className="cfm-locate" onClick={()=>clear(row)}>Clear selection</button>}<button type="button" className="cfm-action" disabled={!loaded||savingMappings||!top||!!chosen?.confirmed} onClick={()=>{if(top)setSelections(old=>({...old,[row.id]:{property:top,candidate:scored,confirmed:true,fingerprint:fingerprint(row)}}));setManual(null);}}>{chosen?.confirmed?"Confirmed":"Confirm mapping"}</button></div>
+          {isOpen&&<div className="cfm-detail">
+            <div className="cfm-detail-heading"><span>Ranked candidates</span><span className="cfm-muted">{match?.candidates.length||0} suggestions</span></div>
+            {chosen&&!match?.candidates.some(c=>c.code===chosen.property.code)&&<div className="cfm-selected"><div className="cfm-muted">{chosen.confirmed?"Confirmed property":"Selected property"}</div><span className="cfm-name">{chosen.property.name}</span><span className="cfm-code">{chosen.property.code}</span><p>{chosen.property.description||"No description available."}</p></div>}
+            <div className="cfm-candidates">
+              {match?.candidates.map((c,i)=><button type="button" key={c.code} className="cfm-choice" aria-pressed={top?.code===c.code} disabled={!loaded||savingMappings} onClick={()=>{if(top?.code!==c.code||!chosen)choose(row,c,c);}}>
+                <div className="cfm-choice-head"><span className="cfm-rank">{i+1}</span><span className="cfm-choice-main"><span className="cfm-name">{c.name}</span><span className="cfm-code">{c.code}</span></span><span className="cfm-score" style={{color:scoreColor(c.score)}}>{c.score}%</span><span aria-hidden="true" style={{fontSize:18,color:top?.code===c.code?"#171717":"#bdbdbd"}}>{top?.code===c.code?"◉":"○"}</span></div>
+                <p>{c.description||"No description available."}</p>
+              </button>)}
+              {!match?.candidates.length&&!chosen&&<div className="cfm-muted">{match?"No suitable candidate found. Search the reference masterlist below.":"Run matching to see suggestions, or find a property manually."}</div>}
+            </div>
+            {manual===row.id&&<div><strong>Find another property</strong><input className="cfm-lookup" aria-label="Search reference properties" value={lookup} onChange={e=>setLookup(e.target.value)} placeholder="Property name, code or description"/><div className="cfm-muted" role="status">{lookupStatus||"Enter at least 2 characters"}</div><div className="cfm-candidates" style={{maxHeight:320,overflow:"auto",marginTop:10}}>{found.map(p=><button type="button" className="cfm-choice" key={p.code} disabled={!loaded||savingMappings} onClick={()=>choose(row,p)}><span className="cfm-name">{p.name}</span><span className="cfm-code">{p.code}</span><p>{p.description||"No description available."}</p></button>)}</div></div>}
+            <div className="cfm-detail-actions"><button type="button" className="cfm-link" onClick={()=>{setManual(manual===row.id?null:row.id);setLookup("");setFound([]);}}>{manual===row.id?"Close search":"Find another property"}</button><div className="cfm-buttons">{chosen&&<button type="button" className="cfm-locate" disabled={!loaded||savingMappings} onClick={()=>clear(row)}>Clear</button>}<button type="button" className="cfm-action" disabled={!loaded||savingMappings||!top||!!chosen?.confirmed} onClick={()=>{if(top)setSelections(old=>({...old,[row.id]:{property:top,candidate:scored,confirmed:true,fingerprint:fingerprint(row)}}));setManual(null);setExpanded(null);}}>{chosen?.confirmed?"Confirmed ✓":"Confirm mapping"}</button></div></div>
           </div>}
         </div>;
       })}
-      {!visible.length && <div style={{padding:14}} className="cfm-muted">{active.length ? "No matching parameters." : "No active parameters."}</div>}
+      {!visible.length&&<div className="cfm-muted" style={{padding:24}}>{active.length?"No matching parameters.":"No active parameters."}</div>}
     </div>
-    <div className="cfm-footer">Showing {visible.length} of {active.length} active parameters · {confirmedCount} confirmed · {mappingDirty?"Unsaved mappings":loaded?"No unsaved confirmations":"Mappings not loaded"}</div>
+    <div className="cfm-footer"><span>{visible.length} of {active.length} parameters · {confirmedCount} confirmed</span><span>{mappingDirty?"Unsaved confirmations":loaded?"No unsaved confirmations":"Mappings not loaded"}</span></div>
   </div>;
 }
