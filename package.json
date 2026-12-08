@@ -3,17 +3,14 @@
   "version": "2.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
-    "start": "next start",
-    "postinstall": "node scripts/copy-worker.cjs",
-    "build:cloudflare": "opennextjs-cloudflare build",
-    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-    "cf-typegen": "wrangler types"
+    "start": "next start --hostname 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "postinstall": "node scripts/copy-worker.cjs"
   },
   "dependencies": {
-    "@opennextjs/cloudflare": "1.20.20",
+    "@opennextjs/cloudflare": "^1.20.20",
     "exceljs": "^4.4.0",
     "next": "^15.5.0",
     "pdfjs-dist": "^5.4.394",
@@ -24,7 +21,6 @@
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "typescript": "^5.8.0",
-    "wrangler": "4.171.0"
+    "typescript": "^5.8.0"
   }
 }
