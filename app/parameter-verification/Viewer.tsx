@@ -2,6 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import PdfCanvas from "./PdfCanvas";
+import { usePdfGestures } from "./usePdfGestures";
 import ExcelExport from "./ExcelExport";
 import CfihosMapping from "./CfihosMapping";
 
@@ -65,9 +66,15 @@ const css = `
   .pv-button:disabled{opacity:.5;cursor:not-allowed}.pv-primary{background:#1763c6;color:#fff;border-color:#1763c6}
   .pv-green{background:#16803c;color:white;border-color:#16803c}.pv-input,.pv-select{box-sizing:border-box;width:100%;border:1px solid #cbd5e1;border-radius:7px;padding:9px 10px;background:white;font:inherit;font-size:13px;color:#17253b}
   .pv-preview-scroll{background:#e8edf4;overflow:auto;max-height:75vh;padding:18px;display:flex;justify-content:safe center;align-items:flex-start}
+  .pv-preview-scroll[data-pan="true"]{touch-action:none;cursor:grab;user-select:none;overscroll-behavior:contain}
+  .pv-preview-scroll[data-pan="true"]:active{cursor:grabbing}
+  .pv-preview-scroll[data-pan="true"] .textLayer{pointer-events:none;user-select:none}
+  .pv-preview-scroll[data-highlight="none"] .pv-box{visibility:hidden}
+  .pv-preview-scroll[data-highlight="corners"] .pv-box{border:0;background:linear-gradient(currentColor,currentColor) top left/7px 1px,linear-gradient(currentColor,currentColor) top left/1px 7px,linear-gradient(currentColor,currentColor) top right/7px 1px,linear-gradient(currentColor,currentColor) top right/1px 7px,linear-gradient(currentColor,currentColor) bottom left/7px 1px,linear-gradient(currentColor,currentColor) bottom left/1px 7px,linear-gradient(currentColor,currentColor) bottom right/7px 1px,linear-gradient(currentColor,currentColor) bottom right/1px 7px;background-repeat:no-repeat}
+  .pv-param-box{color:#2563eb}.pv-value-box{color:#169b51}
   .pv-pdf{position:relative;box-shadow:0 3px 14px #0002;background:white;flex:none;align-self:flex-start;width:max-content;height:max-content;line-height:0}
-  .pv-box{position:absolute;box-sizing:border-box;border:2px solid;pointer-events:none;z-index:3}
-  .pv-param-box{border-color:#2563eb;background:#2563eb24}.pv-value-box{border-color:#169b51;background:#16a34a2b}
+  .pv-box{position:absolute;box-sizing:border-box;border:1px solid;pointer-events:none;z-index:3;background:transparent}
+  .pv-param-box{border-color:#2563eb;background:transparent}.pv-value-box{border-color:#169b51;background:transparent}
   .pv-list{padding:12px;max-height:54vh;overflow:auto}.pv-item{width:100%;text-align:left;display:grid;grid-template-columns:1fr auto;gap:8px;border:1px solid #e6eaf0;background:white;border-radius:8px;padding:11px;margin-bottom:7px;cursor:pointer}
   .pv-row{display:flex;align-items:center;gap:5px;margin-bottom:5px}
   .pv-row .pv-item{flex:1;min-width:0;margin:0;padding:7px 9px}
@@ -349,6 +356,8 @@ export default function ParameterVerificationPage() {
   const [pdfSize,setPdfSize] = useState<[number,number] | null>(null);
   const [pdfWidth,setPdfWidth] = useState(750);
   const [zoom,setZoom] = useState(1);
+  const [panMode,setPanMode] = useState(true);
+  const [highlight,setHighlight] = useState("outline");
   const [filter,setFilter] = useState("");
   const [message,setMessage] = useState("");
   // `saving` locks editing during document changes.
@@ -367,12 +376,13 @@ export default function ParameterVerificationPage() {
   const [collapsed,setCollapsed] = useState<string[]>([]);
   const focusNew = useRef<string | null>(null);
   const measureRef = useRef<HTMLDivElement>(null);
+  usePdfGestures(measureRef,zoom,setZoom,panMode);
   const pendingLocate = useRef<{id:string; page:number} | null>(null);
   const [locateRequest,setLocateRequest] = useState(0);
   useEffect(() => {
     const element = measureRef.current;
     if (!element) return;
-    const observer = new ResizeObserver(entries => setPdfWidth(Math.max(250,Math.floor(entries[0].contentRect.width - 36))));
+    const observer = new ResizeObserver(entries => setPdfWidth(Math.max(100,Math.floor(entries[0].contentRect.width))));
     observer.observe(element); return () => observer.disconnect();
   },[]);
   const load = useCallback(async (file?:string) => {
@@ -646,11 +656,13 @@ export default function ParameterVerificationPage() {
         <div style={{display:"flex",gap:6,alignItems:"center"}}>
           <button className="pv-button" onClick={()=>{pendingLocate.current=null;setPage(Math.max(1,page-1));setPdfSize(null)}} disabled={page<=1}>◀</button>
           <button className="pv-button" onClick={()=>{pendingLocate.current=null;setPage(Math.min(pages,page+1));setPdfSize(null)}} disabled={page>=pages}>▶</button>
-          <button className="pv-button" onClick={()=>setZoom(v=>Math.max(.5,v-.2))}>−</button><span className="pv-count">{Math.round(zoom*100)}%</span><button className="pv-button" onClick={()=>setZoom(v=>Math.min(2.5,v+.2))}>+</button>
+          <button className="pv-button" onClick={()=>setZoom(v=>Math.max(.5,v-.25))}>−</button><span className="pv-count">{Math.round(zoom*100)}%</span><button className="pv-button" onClick={()=>setZoom(v=>Math.min(5,v+.25))}>+</button>
+          <button className="pv-button" onClick={()=>setZoom(1)}>Fit</button>
         </div></div>
-        <div ref={measureRef} className="pv-preview-scroll">
+        <div className="pv-toolbar"><button className="pv-button" aria-pressed={panMode} onClick={()=>setPanMode(true)} style={panMode?{background:"#171717",color:"white"}:undefined}>Pan</button><button className="pv-button" aria-pressed={!panMode} onClick={()=>setPanMode(false)} style={!panMode?{background:"#171717",color:"white"}:undefined}>Select text</button><select aria-label="PDF highlights" className="pv-select" style={{width:"auto"}} value={highlight} onChange={e=>setHighlight(e.target.value)}><option value="outline">Outline</option><option value="corners">Corners</option><option value="none">No highlight</option></select><span className="pv-muted">Pinch to zoom in Pan mode</span></div>
+        <div ref={measureRef} className="pv-preview-scroll" data-pan={panMode} data-highlight={highlight}>
           {filename ? <div className="pv-pdf">
-            <PdfCanvas key={filename} url={pdfUrl} page={page} width={Math.round(Math.min(pdfWidth,900)*zoom)} onPages={setPages} onSize={setPdfSize} />
+            <PdfCanvas key={filename} url={pdfUrl} page={page} width={Math.round(pdfWidth*zoom)} onPages={setPages} onSize={setPdfSize} />
             {active?.Page_No===page && <><Bounds bbox={active.Parameter_BBox} size={pdfSize} kind="param"/><Bounds bbox={active.Table_ID?null:active.Value_BBox} size={pdfSize} kind="value"/></>}
           </div>:<div>No PDF selected</div>}
         </div><div className="pv-legend"><span><i className="pv-dot" style={{background:"#2563eb"}}/>Parameter location</span><span><i className="pv-dot" style={{background:"#169b51"}}/>Value location</span></div>
